@@ -44,3 +44,27 @@ You'll use these in your write-up and slides. Template:
   - A prototype is a cheap draft for finding problems early. Changing one rule (picking a side) touches the plan, the class design and decisions.
   - Claude corrected my answer about `SetupDialog`. The rule belongs in `Arcade` (the model) so it's separate from the UI and can be tested. `SetupDialog` only shows the boxes and passes the input along.
 - **Next:** `/build-feature` F1 board & rules (+ tests).
+
+## 2026-11-30 — UI prototype, second round
+- **Goal:** Make the clickable prototype match the game I actually want, then update the design docs.
+- **What I asked for:** About 14 changes:
+  - New Game asks only the mode first.
+  - No numbers on the squares, and cat/doberman pictures instead of words.
+  - A new color scheme.
+  - A computer that gets harder as each player beats it.
+  - Scores kept separate per mode but combined across Cats/Dogs.
+  - A Menu button in the top right, plus Play Again.
+  - "You Win!" with confetti that fades by itself.
+  - A Computer Level box with a progress bar.
+  - Name suggestions while typing.
+  - A Review board with no ✕ and no clickable squares.
+  - Results renamed to Statistics, with Game Results / Player Totals tabs.
+  - A bigger board.
+- **How I steered / corrected Claude:**
+  - I rejected Claude's bright color scheme ("hideous") and asked for a calm green-field theme instead.
+  - I replaced Claude's simple "level = number of wins, max 5" plan with my own rule: 10/13/15/15 wins per level, with losses subtracting.
+  - Claude asked three questions about that rule. I chose "never drop a level" instead of Claude's recommended "can drop".
+  - I turned the win box with an OK button into a message that fades by itself.
+  - I turned the "4/13" fraction into a progress bar in its own box.
+- **What I learned:** The level and totals can be *calculated* from the saved games instead of being saved, so the file format didn't change. Some things that are easy in a web page (confetti, fading, suggestions while typing) are hard in Swing, so they're Should or Could items. Ready-made Swing parts like `JProgressBar` and `JTabbedPane` make other features easy.
+- **Next:** Retake the prototype screenshots, then `/build-feature` F1 (board & rules + tests).

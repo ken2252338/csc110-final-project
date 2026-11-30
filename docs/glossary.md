@@ -24,11 +24,26 @@ _Avoid_: match, result (on its own), log.
 **Result**: How a finished game ended: Cats win, Dogs win, or draw.
 _Avoid_: outcome, score.
 
-**Square**: One of the 9 board spaces, numbered 0–8 in code (left to right, top to bottom) and shown as 1–9 on screen.
+**Square**: One of the 9 board spaces, numbered 0–8 in code (left to right, top to bottom). The board shows no numbers; the Review move list shows 1–9.
 _Avoid_: cell, spot, tile.
 
 **Arcade**: The manager class that owns the current game and the list of game records and enforces the app-wide rules.
 _Avoid_: GameManager, controller.
 
-**Totals**: Each player's count of wins, draws, and losses, calculated from the game records (each record counted once).
+**Totals**: Each player's count of wins, draws, and losses **for one mode**, calculated from the game records (each record counted once).
 _Avoid_: score, stats, standings.
+
+**Statistics**: The tab holding Game Results (the list of game records) and Player Totals. "Statistics" is only the tab's name; the numbers themselves are "totals".
+_Avoid_: results tab, stats page.
+
+**Computer level**: How hard the computer plays against one player, 1 (random) to 5 (always smart). Calculated from that player's Vs Computer records.
+_Avoid_: difficulty, rank.
+
+**Level progress**: Wins minus losses against the computer since the player's last level-up (never below 0). Shown as a progress bar.
+_Avoid_: XP, points, score.
+
+**Play Again**: Start a new game with the same players, sides and mode.
+_Avoid_: rematch, restart.
+
+**Menu**: The top-right button that opens the New Game dialog (choose mode, then names).
+_Avoid_: New Game button (old name).

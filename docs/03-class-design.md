@@ -15,9 +15,18 @@ classDiagram
         -ArrayList~GameRecord~ records
         -ComputerPlayer computer
         +startNewGame(String, String, String, String) String
+        +playAgain() String
         +playMove(int) String
         +filterRecords(String, String) ArrayList~GameRecord~
-        +calculateTotals() ArrayList~PlayerTotals~
+        +calculateTotals(String) ArrayList~PlayerTotals~
+        +calculateLevel(String) PlayerLevel
+        +knownNames() ArrayList~String~
+    }
+    class PlayerLevel {
+        -int level
+        -int progress
+        +addResult(String)
+        +getWinsNeeded() int
     }
     class Game {
         -String catsName
@@ -58,7 +67,8 @@ classDiagram
         +addResult(String)
     }
     class ComputerPlayer {
-        +chooseSquare(Board) int
+        +chooseSquare(Board, String, int) int
+        +chooseSmartSquare(Board, String) int
     }
     class GameStore {
         +save(Arcade)
@@ -69,6 +79,7 @@ classDiagram
     Arcade "1" --> "*" GameRecord : history
     Arcade --> ComputerPlayer
     Arcade ..> PlayerTotals : calculates
+    Arcade ..> PlayerLevel : calculates
     Game "1" --> "1" Board
     Game "1" --> "*" Move
     GameRecord "1" --> "*" Move
@@ -80,7 +91,7 @@ classDiagram
 Shared `String` constants live in `Game`: `CATS = "Cats"`, `DOGS = "Dogs"`, `TWO_PLAYERS = "Two Players"`,
 `VS_COMPUTER = "Vs Computer"`, `CATS_WIN = "Cats win"`, `DOGS_WIN = "Dogs win"`, `DRAW = "Draw"`,
 `IN_PROGRESS = "In progress"`, `COMPUTER_NAME = "Computer"`. Squares are numbered `0`–`8` (left to right, top to bottom);
-the UI shows them as 1–9 (D9). All numbers are `int` (no money/decimals in this project).
+the board shows no numbers, the Review move list shows 1–9 (D9, D18). All numbers are `int` (no money/decimals in this project).
 
 ### `Move` — model
 **Responsibility:** One move: which side claimed which square. Never changes after it is made.
@@ -115,6 +126,7 @@ the UI shows them as 1–9 (D9). All numbers are `int` (no money/decimals in thi
 | `getWinner()` | `Game.CATS`, `Game.DOGS`, or `""`. Calls `lineWinner` for the 3 rows, 3 columns, 2 diagonals |
 | `private lineWinner(int a, int b, int c)` | the side if all three squares match and aren't empty, else `""` |
 | `getWinningLine()` *(Should feature)* | the 3 winning square numbers, for highlighting |
+| `copy()` | a new `Board` with the same squares (lets the computer "try" a move without changing the real board) |
 
 **CSC110 concepts shown:** arrays, `for` loops, helper methods with parameters/return values, `String.equals`.
 
@@ -183,8 +195,28 @@ so it can't drift or double-count.
 
 **CSC110 concepts shown:** counters, `if/else if`, small focused class.
 
+### `PlayerLevel` — model *(Should feature F12, D15)*
+**Responsibility:** One player's computer level (1–5) and their progress toward the next level. Built fresh by
+`Arcade.calculateLevel` from the records, never saved, just like `PlayerTotals`.
+
+| Fields / constants | Type | Meaning |
+|---|---|---|
+| `MAX_LEVEL` | static final int | 5 |
+| `WINS_NEEDED` | static final int[] | `{0, 10, 13, 15, 15}`: `WINS_NEEDED[level]` = progress needed to leave that level |
+| level | int | starts at 1, never goes down |
+| progress | int | wins − losses since the last level-up, never below 0 |
+
+| Method | Purpose |
+|---|---|
+| `PlayerLevel()` constructor | level 1, progress 0 |
+| `addResult(String outcome)` | at `MAX_LEVEL`: nothing. `"Win"` → progress + 1, and if it reaches `WINS_NEEDED[level]` → level + 1, progress = 0. `"Loss"` → progress − 1 if above 0. `"Draw"` → nothing |
+| `getWinsNeeded()` | `WINS_NEEDED[level]`, or 0 at max level (the progress bar's maximum) |
+| `getLevel()`, `getProgress()` | getters |
+
+**CSC110 concepts shown:** counters, `static final` array constant, `if/else if`, array indexing.
+
 ### `ComputerPlayer` — model
-**Responsibility:** Chooses the computer's move. Right now that's a random empty square (D3). The "smart computer" stretch goal would go here.
+**Responsibility:** Chooses the computer's move. At level 1 it's a random empty square; each higher level makes a smart move more often (D15).
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|
@@ -193,9 +225,12 @@ so it can't drift or double-count.
 | Method | Purpose |
 |---|---|
 | `ComputerPlayer()` constructor | |
-| `chooseSquare(Board board)` | builds an `ArrayList<Integer>` of empty squares and returns a random one |
+| `chooseSquare(Board board, String side, int level)` | smart move if `random.nextInt(4) < level - 1` (level 1 = never, level 5 = always), else `chooseRandomSquare` |
+| `chooseSmartSquare(Board board, String side)` | 1. a square that wins for `side`, else 2. a square that blocks the other side's win, else 3. center (4), else 4. a corner, else random. Public so it can be tested without randomness |
+| `private findWinningSquare(Board board, String side)` | for each empty square: `board.copy()`, place `side`, `getWinner()` equals `side`? → return it; else -1 |
+| `private chooseRandomSquare(Board board)` | builds an `ArrayList<Integer>` of empty squares and returns a random one |
 
-**CSC110 concepts shown:** `ArrayList<Integer>`, `Random`, loop + `if`.
+**CSC110 concepts shown:** `ArrayList<Integer>`, `Random`, loop + `if`, methods calling helper methods, returning -1 for "not found".
 
 ### `Arcade` — manager
 **Responsibility:** Owns the current game and the list of game records, and enforces the app-wide rules: valid names,
@@ -214,11 +249,15 @@ starting/restarting, the computer's reply, adding each finished game to the hist
 | `checkNames(String cats, String dogs, String mode, String humanSide)` | `""` or an error: blank, same name, a human named "Computer", contains `\|` (D5, D11). `humanSide` only matters in Vs Computer |
 | `startNewGame(String cats, String dogs, String mode, String humanSide)` | trims names, checks them, makes a new `Game`. In Vs Computer the side the human didn't pick is named "Computer" (D12); if that is Cats, the computer makes the first move right away. Throws away an unfinished game (D2); the UI asks "Are you sure?" first |
 | `private getComputerSide()` | `CATS` or `DOGS` for whichever side is named "Computer" in Vs Computer, else `""`. Used by `playMove` and `startNewGame` |
+| `playAgain()` | starts a new game with the current game's names, mode and sides (D14). Returns an error if there is no current game |
 | `hasUnfinishedGame()` | true if there is a current game that isn't over (UI uses it to decide whether to ask) |
-| `playMove(int square)` | `game.tryMove`; if the game ended → `finishGame()`; else if it's now the computer's side's turn → computer moves, check again. Returns the message |
+| `playMove(int square)` | `game.tryMove`; if the game ended → `finishGame()`; else if it's now the computer's side's turn → `computer.chooseSquare(board, computerSide, calculateLevel(humanName).getLevel())`, check again. Returns the message |
+| `private getHumanName()` | in Vs Computer, the name that isn't "Computer" |
 | `private finishGame()` | `records.add(currentGame.toRecord())`. Only called on the move that ends a game, and `tryMove` refuses moves after that, so each game is recorded **once** |
 | `filterRecords(String name, String mode)` | new list of records where `record.matches(name, mode)` |
-| `calculateTotals()` | loop over records, for both players: find or create their `PlayerTotals`, `addResult` |
+| `calculateTotals(String mode)` | loop over records **of that mode only** (D16), for both players: find or create their `PlayerTotals`, `addResult` |
+| `calculateLevel(String name)` | new `PlayerLevel`; loop over records in order, for each Vs Computer record that `hasPlayer(name)`: `addResult(record.getResultFor(name))` |
+| `knownNames()` | every player name in the records once (first spelling, ignoring capitals), not "Computer". For the name suggestions (D19) |
 | `private findTotals(ArrayList<PlayerTotals> list, String name)` | the matching entry (ignoring capitals) or `null` |
 | `getCurrentGame()`, `getRecords()` | getters |
 
@@ -243,16 +282,16 @@ starting/restarting, the computer's reply, adding each finished game to the hist
 **CSC110 concepts shown:** `String.split`, `Integer.parseInt`, string building in a loop. *BEYOND CSC110:* file reading/writing and `try/catch`, kept in this one class.
 
 ### UI classes (Swing) — UI
-To be confirmed after `/ui-prototype`. Each one only calls `Arcade` (or reads what `Arcade` returns) and calls `GameStore.save` after each move (D4).
+Confirmed by the prototype (`docs/04-ui-prototype.md`). Each one only calls `Arcade` (or reads what `Arcade` returns) and calls `GameStore.save` after each move (D4). Theme colors are `Color` constants in one UI class (`MainWindow`), never in the model.
 
 | Class | Job |
 |---|---|
 | `Main` | entry point: `GameStore.load()`, then opens `MainWindow`, which pops up the New Game dialog on start (Cancel keeps a saved unfinished game) |
-| `MainWindow` (extends JFrame) | the main window: board, status line, scoreboard, New Game / Results buttons |
-| `BoardPanel` (extends JPanel) | the 3×3 clickable board in Cats/Dogs colors. Also reused by Review |
-| `SetupDialog` (extends JDialog) | enter names, pick a mode, in Vs Computer pick Cats or Dogs (computer's box locks to "Computer"), shows `checkNames` messages |
-| `ResultsPanel` | name box + mode dropdown, the filtered list, the totals table, Review button |
-| `ReviewDialog` | `BoardPanel` + Previous / Next using `record.boardAfter(n)`, plus the text move list |
+| `MainWindow` (extends JFrame) | `JTabbedPane` with Play and Statistics tabs, **Menu** button top right. Play tab: big board, status line, Game box with **Play Again**, Computer Level box (`JProgressBar`, Vs Computer only), scoreboard for the current mode, "You Win!" label hidden after 3 s by a `Timer` |
+| `BoardPanel` (extends JPanel) | the 3×3 board of `JButton`s showing `cat.png` / `dog.png` from `images/` (empty = blank). Clickable on Play; `setEnabled(false)` in Review |
+| `SetupDialog` (extends JDialog) | step 1: Two Players / Vs Computer buttons. Step 2: names as editable `JComboBox`es filled from `knownNames()`, Cats/Dogs choice in Vs Computer (computer's box locks to "Computer"), the player's level, `checkNames` messages, Back / Start / Cancel |
+| `StatisticsPanel` (extends JPanel) | inner `JTabbedPane`: **Game Results** (name box + mode dropdown, filtered list, Review button) and **Player Totals** (one table per mode from `calculateTotals(mode)`) |
+| `ReviewDialog` (extends JDialog) | `BoardPanel` (not clickable) + Previous / Next using `record.boardAfter(n)`, the text move list, Close. The window ✕ does nothing (`DO_NOTHING_ON_CLOSE`) |
 
 ## Where the rules live
 | Rule | Class.method |
@@ -263,12 +302,15 @@ To be confirmed after `/ui-prototype`. Each one only calls `Arcade` (or reads wh
 | Draw = board full and no winner | `Game.updateResult` (uses `Board.isFull`) |
 | Names: trimmed, not blank, not the same, human not "Computer", no `\|` | `Arcade.checkNames` |
 | Vs Computer: human picks a side, the other side is "Computer" | `Arcade.startNewGame` |
-| Computer picks a random empty square | `ComputerPlayer.chooseSquare` |
+| Computer: random at level 1, smart (win, block, center, corner) more often at each level | `ComputerPlayer.chooseSquare` / `chooseSmartSquare` |
+| Level: win +1, loss −1 (not below 0), draw 0; 10/13/15/15 to level up; never drops | `PlayerLevel.addResult`, `Arcade.calculateLevel` |
+| Play Again keeps the same names, sides and mode | `Arcade.playAgain` |
+| Name suggestions: saved names, once each, not "Computer" | `Arcade.knownNames` |
 | Computer moves first if it is Cats | `Arcade.startNewGame` |
 | Computer replies right after the human's move | `Arcade.playMove` |
 | A finished game is recorded exactly once; abandoned games are never recorded | `Arcade.finishGame` (called only from `playMove`) |
 | Filter by player name AND mode | `GameRecord.matches`, `Arcade.filterRecords` |
-| Totals calculated from records, names matched ignoring capitals | `Arcade.calculateTotals`, `GameRecord.getResultFor` |
+| Totals calculated from records, per mode, names matched ignoring capitals | `Arcade.calculateTotals(mode)`, `GameRecord.getResultFor` |
 | Missing save file → start fresh | `GameStore.load` |
 
 ## Save file format
@@ -286,3 +328,5 @@ Kendra|Sam|Two Players|Draw|4,0,8,2,1,7,6,3,5
 Kendra|Computer|Vs Computer|4,0
 ```
 A sample `records.txt` ships in the repo so the instructor sees history right away.
+Computer levels and totals are **not** saved: both are recalculated from `records.txt` (D15, D16), so the format is unchanged.
+Pictures: `images/cat.png`, `images/dog.png` (D18).

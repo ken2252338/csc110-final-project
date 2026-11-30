@@ -6,26 +6,31 @@
 ## Screens
 | Screen | What's on it | Requirements |
 |---|---|---|
-| **Play tab** (main window) | 3×3 board in Cats (orange) / Dogs (blue) colors, status line ("Cats' turn: Kendra", "Cats win! Kendra wins.", "It's a draw!"), winning squares outlined, game info (mode, names, moves), scoreboard for the two current players, New Game button | F1, F2, F4, F5, F9, F11 |
-| **New Game dialog** | Mode dropdown; in Vs Computer a "You play as: Cats / Dogs" dropdown; Cats and Dogs name boxes (the computer's box locks to "Computer"); red error line; Start / Cancel. Pops up when the app opens; notes an unfinished saved game if there is one | F3, F11, F10 |
-| **"Are you sure?" dialog** | Shown when New Game is clicked mid-game; says the game will be thrown away and not recorded | F5 |
-| **Results tab** | Player-name box + mode dropdown (All / Two Players / Vs Computer) filters, games table (Cats, Dogs, Mode, Result, Moves), Totals table (Player, Wins, Draws, Losses), Review button | F6, F7, F9 |
-| **Review dialog** | Small board, Previous / Next, "Move 3 of 7", text move list with the current move highlighted | F8 |
+| **Main window** | Green-field theme. Tabs **Play** and **Statistics**, **Menu** button in the top right | — |
+| **Play tab** | Big 3×3 board: taken squares show an orange tabby cat or a doberman picture, empty squares are blank (no numbers). Status line ("Cats' turn: Kendra", "It's a draw!"), winning squares outlined. Small side boxes: Game (mode, names, moves, **Play Again**), Computer Level (Vs Computer only: "Level 2 of 5" + progress bar), Scoreboard (current mode only) | F1, F2, F4, F5, F9, F11, F12, F13 |
+| **"You Win!" message** | Big text over the board with confetti: "You Win!" (Vs Computer) or "Kendra, You Win!" (Two Players). Fades away by itself after 3 seconds. None when the computer wins or on a draw | F15 |
+| **New Game dialog (Menu)** | Step 1: "How do you want to play?" Two Players / Vs Computer / Cancel. Step 2: the chosen mode, "You play as: Cats / Dogs" in Vs Computer, Cats and Dogs name boxes with a drop-down of saved names (the computer's box locks to "Computer"), the player's computer level, red error line, Back / Start / Cancel. Pops up when the app opens | F3, F10, F11, F14 |
+| **"Are you sure?" dialog** | Shown when Menu or Play Again is clicked mid-game; says the game will be thrown away and not recorded | F5 |
+| **Statistics tab → Game Results** | Player-name box + mode dropdown filters, games table (Cats, Dogs, Mode, Result, Moves), Review button, Load sample games (prototype only) | F6, F7 |
+| **Statistics tab → Player Totals** | Two tables side by side: Two Players totals and Vs Computer totals (Player, Wins, Draws, Losses) | F9 |
+| **Review dialog** | Small board (not clickable), Previous / Next, "Move 3 of 7", text move list with the current move highlighted, Close (no ✕) | F8 |
 
 ## Navigation flow
-- App opens → **New Game dialog** pops up → [Start] → Play tab (if the computer is Cats, it moves first) / [Cancel] → Play tab (keeps a saved unfinished game)
-- Play tab → click a square → board + status update → (Vs Computer) computer answers → game ends → added to Results
-- Play tab → [New Game] → if unfinished: **Are you sure?** → [Yes] → New Game dialog / [No] → keep playing
-- Results tab → type a name / pick a mode → table filters → click a row → [Review] → **Review dialog** → [Previous] / [Next] → [Close]
+- App opens → **New Game dialog** step 1 → pick a mode → step 2 → [Start] → Play tab (if the computer is Cats, it moves first) / [Back] → step 1 / [Cancel] → Play tab (keeps a saved unfinished game)
+- Play tab → click a square → board + status update → (Vs Computer) computer answers → game ends → "You Win!" if a human won → added to Statistics
+- Play tab → [Play Again] → if unfinished: **Are you sure?** → same players and mode, fresh board
+- [Menu] → if unfinished: **Are you sure?** → New Game dialog step 1
+- Statistics → Game Results → type a name / pick a mode → table filters → click a row → [Review] → **Review dialog** → [Previous] / [Next] → [Close]
+- Statistics → Player Totals → read the two tables
 
 ## Errors and messages
-Errors show as a **red line**: under the board on the Play tab, inside the New Game dialog, or under the Review button on the Results tab. (In Swing: a red `JLabel`.)
+Errors show as a **red line**: under the board on the Play tab, inside the New Game dialog, or under the Review button on Game Results. (In Swing: a red `JLabel`.)
 
 | When | Exact message |
 |---|---|
 | Click a square that's taken | That square is taken. Pick an empty square. |
-| Click a square after the game ended | The game is over. Click New Game to play again. |
-| Click the board before any game | Click New Game to start a game. |
+| Click a square after the game ended | The game is over. Click Play Again, or Menu to change players. |
+| Click the board (or Play Again) before any game | Click Menu to start a game. |
 | A name box is blank | Both players need a name. |
 | A name contains `\|` | Names can't contain the \| character. |
 | A human is named "Computer" (any capitals) | "Computer" is the computer player's name. Please pick a different name. |
@@ -35,6 +40,7 @@ Errors show as a **red line**: under the board on the Play tab, inside the New G
 | No games yet | No games played yet. Finish a game and it shows up here. |
 
 ## Screenshots
+Taken before the Nov 30 changes below; retake before submitting.
 ![Play tab](images/prototype-play.png)
 ![Results tab](images/prototype-results.png)
 
@@ -42,3 +48,13 @@ Errors show as a **red line**: under the board on the Play tab, inside the New G
 - **"The popups showed up all at once."** All three dialogs appeared on top of each other when the prototype opened. That was a bug in the prototype. Now only the New Game dialog pops up when the app opens. Design change: `MainWindow` opens the New Game dialog on start, and Cancel keeps a saved unfinished game.
 - **"I wanted to be able to pick if you were either a dog or cat."** In Vs Computer the human was always Cats. Now the human picks Cats or Dogs, and Cats still move first, so the computer moves first if it's Cats. This changed the Vs Computer rule, F3 and checklist test #7 in the plan; `Arcade.checkNames` / `startNewGame` (new `humanSide` parameter) and a new `getComputerSide()` in the class design. Recorded as **D12** in `docs/decisions.md`.
 - **"I wanted the results to be stored differently."** The prototype opened with made-up past games (including Computer games) that I never played, which looked like real history. Now it starts empty, and only games I finish show up. Sample games load only with a "Load sample games (for testing)" button. The real app will still ship a sample `data/records.txt` for the instructor, labeled as sample data in the README.
+
+### Second round (Nov 30)
+- **The first popup should only ask the mode.** New Game is now two steps: mode first, then names. → **D13**, F3.
+- **No numbers on the squares**, and **pictures instead of the words Cats/Dogs** (orange tabby, doberman). The plain look was boring; a bright theme clashed, so I chose a green-field theme. Board bigger, side boxes smaller. → **D18**, F13 (needs `images/cat.png`, `images/dog.png`).
+- **The computer should get harder as a player beats it.** Five levels per player, 10 / 13 / 15 / 15 net wins to move up, losses subtract progress, levels never drop, shown as a progress bar in its own box. → **D15**, F12, new `PlayerLevel` class.
+- **Keep scores separate for Two Players and Vs Computer**, but one name = one player whether Cats or Dogs. → **D16**, `calculateTotals(mode)`.
+- **New Game → "Menu" in the top right, plus "Play Again"** to keep the same mode and players. → **D14**, F5, `Arcade.playAgain`.
+- **"You Win!" with confetti, fading by itself** instead of an OK box. → **D20**, F15 (confetti/fade are Could).
+- **Suggest saved names while typing**, ignoring capitals. → **D19**, F14, `Arcade.knownNames`.
+- **Review: no ✕, board not clickable**, and **Results → Statistics with Game Results / Player Totals tabs**. → **D17**, F7–F9.

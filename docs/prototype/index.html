@@ -6,42 +6,65 @@
 <title>Cats vs Dogs Tic-Tac-Toe (prototype)</title>
 <style>
   [hidden] { display:none !important; }
-  body { background:#8a9bb0; font-family:Segoe UI, Arial, sans-serif; font-size:14px; margin:0; padding:24px; }
-  .window { width:640px; margin:0 auto; background:#f0f0f0; border:1px solid #555; box-shadow:0 4px 16px #0005; }
-  .titlebar { background:#2d5d9f; color:#fff; padding:6px 10px; font-weight:bold; display:flex; justify-content:space-between; }
-  .tabs { display:flex; border-bottom:1px solid #999; padding:6px 8px 0; gap:4px; }
-  .tab { padding:6px 14px; border:1px solid #999; border-bottom:none; background:#ddd; cursor:pointer; }
-  .tab.active { background:#f0f0f0; font-weight:bold; position:relative; top:1px; }
+  body { background:#a8c69f; color:#2b3a2e; font-family:Segoe UI, Arial, sans-serif; font-size:14px; margin:0; padding:24px; }
+  .window { width:680px; margin:0 auto; background:#f6f3e8; border:2px solid #3d6b45; box-shadow:0 6px 20px #0003; }
+  .titlebar { background:#3d6b45; color:#f6f3e8; padding:8px 12px; font-weight:bold; font-size:16px; display:flex; justify-content:space-between; }
+  .tabs { display:flex; border-bottom:2px solid #5b8c5a; padding:8px 8px 0; gap:4px; background:#e3ead8; }
+  .tab { padding:6px 16px; border:2px solid #5b8c5a; border-bottom:none; background:#d4e2c6; color:#2f4f33; cursor:pointer; }
+  .tab.active { background:#f6f3e8; font-weight:bold; position:relative; top:2px; }
   .page { padding:14px; min-height:420px; }
   .row { display:flex; gap:16px; }
-  .board { display:grid; grid-template-columns:repeat(3,90px); gap:4px; background:#333; padding:4px; width:max-content; }
+  .board { display:grid; grid-template-columns:repeat(3,130px); gap:6px; background:#5b8c5a; padding:6px; width:max-content; }
   .board.small { grid-template-columns:repeat(3,56px); }
-  .sq { width:90px; height:90px; background:#fff; border:none; font-size:22px; font-weight:bold; cursor:pointer; }
-  .small .sq { width:56px; height:56px; font-size:15px; cursor:default; }
-  .sq .num { color:#bbb; font-size:13px; font-weight:normal; }
-  .sq.Cats { background:#ffd8a8; color:#c25e00; }
-  .sq.Dogs { background:#c5dcff; color:#1d4f9c; }
-  .sq.win { outline:4px solid #2a9d3a; outline-offset:-4px; }
-  .status { font-size:18px; font-weight:bold; margin:0 0 8px; }
-  .error { color:#c00; min-height:20px; margin:6px 0; }
-  .saved { color:#2a7a2a; font-size:12px; min-height:16px; }
-  .side { flex:1; }
-  fieldset { border:1px solid #aaa; margin:0 0 10px; }
-  button.btn { padding:5px 14px; margin:4px 4px 0 0; cursor:pointer; }
-  table { border-collapse:collapse; width:100%; background:#fff; }
-  th, td { border:1px solid #bbb; padding:3px 6px; text-align:left; }
-  th { background:#e2e2e2; }
-  tr.sel td { background:#cde3ff; }
+  .sq { width:130px; height:130px; background:#fff; border:none; font-size:22px; font-weight:bold; cursor:pointer; }
+  .sq svg { width:85%; height:85%; display:block; margin:auto; }
+  .small .sq { width:56px; height:56px; font-size:15px; cursor:default; pointer-events:none; }
+  .sq { background:#fbfaf3; }
+  .sq:hover { background:#eef4e4; }
+  .sq.Cats { background:#f3dfbf; }
+  .sq.Dogs { background:#d6e4d0; }
+  .sq.win { outline:5px solid #d9a441; outline-offset:-5px; }
+  .status { font-size:20px; font-weight:bold; color:#2f4f33; margin:0 0 10px; }
+  .error { color:#a8432c; font-weight:bold; min-height:20px; margin:6px 0; }
+  .saved { color:#5b8c5a; font-size:12px; min-height:16px; }
+  .side { flex:0 0 170px; font-size:12px; }
+  .side .btn { padding:4px 10px; }
+  .side-total { flex:1; }
+  .subtabs { padding:0; margin-bottom:12px; background:none; }
+  .subtabs .tab { padding:4px 12px; font-size:13px; }
+  #panelGames .scroll { max-height:260px; }
+  .ac { position:relative; }
+  .suggest { position:absolute; left:0; top:100%; width:228px; max-height:120px; overflow-y:auto; z-index:5;
+             background:#fbfaf3; border:1px solid #9fbf94; box-shadow:0 3px 8px #0002; }
+  .suggest div { padding:3px 6px; cursor:pointer; }
+  .suggest div:hover { background:#d6e4d0; }
+  .bar { height:14px; background:#e3ead8; border:1px solid #9fbf94; margin-top:6px; }
+  .bar-fill { height:100%; background:#5b8c5a; }
+  fieldset { border:2px solid #9fbf94; background:#fbfaf3; margin:0 0 10px; padding:4px 8px 8px; }
+  legend { color:#3d6b45; font-weight:bold; }
+  button.btn { padding:6px 16px; margin:4px 4px 0 0; cursor:pointer; background:#5b8c5a; color:#fff; border:none; font-weight:bold; }
+  button.btn:hover { background:#3d6b45; }
+  table { border-collapse:collapse; width:100%; background:#fbfaf3; }
+  th, td { border:1px solid #cfdcc4; padding:3px 6px; text-align:left; }
+  th { background:#3d6b45; color:#f6f3e8; }
+  tr.sel td { background:#f3e6c4; }
   tbody tr { cursor:pointer; }
   .scroll { max-height:170px; overflow-y:auto; margin-bottom:10px; }
   .overlay { position:fixed; inset:0; background:#0004; display:flex; align-items:center; justify-content:center; }
-  .dialog { background:#f0f0f0; border:1px solid #555; min-width:320px; box-shadow:0 4px 16px #0006; }
+  .dialog { background:#f6f3e8; border:2px solid #3d6b45; min-width:320px; box-shadow:0 4px 16px #0006; }
   .dialog .body { padding:14px; }
   .dialog label { display:block; margin:8px 0 2px; }
   .dialog input, .dialog select { width:220px; padding:3px; }
   .note { color:#666; font-size:12px; }
   ol { margin:4px 0; padding-left:22px; max-height:180px; overflow-y:auto; }
-  li.now { font-weight:bold; background:#ffeeb0; }
+  li.now { font-weight:bold; background:#f3e6c4; }
+  .winOverlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+  .winOverlay.show { animation:winFade 3s forwards; }
+  @keyframes winFade { 0% { opacity:0; transform:scale(0.8); } 15% { opacity:1; transform:scale(1); } 70% { opacity:1; } 100% { opacity:0; } }
+  .winText { font-size:64px; font-weight:bold; color:#3d6b45; text-shadow:0 0 6px #fff, 0 0 12px #fff, 0 2px 4px #0004; }
+  #confetti { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
+  .confetti { position:absolute; top:-16px; width:10px; height:14px; animation-name:fall; animation-timing-function:linear; animation-fill-mode:forwards; }
+  @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
 </style>
 </head>
 <body>
@@ -49,7 +72,8 @@
   <div class="titlebar"><span>Cats vs Dogs Tic-Tac-Toe</span><span>_ &#9633; &#10005;</span></div>
   <div class="tabs">
     <div class="tab active" id="tabPlay" onclick="showTab('play')">Play</div>
-    <div class="tab" id="tabResults" onclick="showTab('results')">Results</div>
+    <div class="tab" id="tabResults" onclick="showTab('results')">Statistics</div>
+    <button class="btn" style="margin:0 0 6px auto" onclick="clickMenu()">Menu</button>
   </div>
 
   <!-- PLAY TAB -->
@@ -64,15 +88,24 @@
       <div class="side">
         <fieldset><legend>Game</legend>
           <div id="gameInfo"></div>
-          <button class="btn" onclick="clickNewGame()">New Game</button>
+          <button class="btn" onclick="clickPlayAgain()">Play Again</button>
+        </fieldset>
+        <fieldset id="levelBox" hidden><legend>Computer Level</legend>
+          <div id="levelLabel"></div>
+          <div class="bar" id="levelBar"><div class="bar-fill" id="levelFill"></div></div>
         </fieldset>
         <fieldset><legend>Scoreboard</legend><div id="scoreboard"></div></fieldset>
       </div>
     </div>
   </div>
 
-  <!-- RESULTS TAB -->
+  <!-- STATISTICS TAB (two inner tabs: Game Results, Player Totals) -->
   <div class="page" id="pageResults" hidden>
+    <div class="tabs subtabs">
+      <div class="tab active" id="subGames" onclick="showSubTab('games')">Game Results</div>
+      <div class="tab" id="subTotals" onclick="showSubTab('totals')">Player Totals</div>
+    </div>
+    <div id="panelGames">
     <div>
       Player name: <input id="filterName" oninput="drawResults()" size="12">
       Mode: <select id="filterMode" onchange="drawResults()">
@@ -88,9 +121,17 @@
     <button class="btn" onclick="openReview()">Review selected game</button>
     <button class="btn" onclick="loadSamples()">Load sample games (for testing)</button>
     <div class="error" id="resultsError"></div>
-    <h4 style="margin:6px 0 4px">Totals (all games)</h4>
-    <table><thead><tr><th>Player</th><th>Wins</th><th>Draws</th><th>Losses</th></tr></thead>
-      <tbody id="totalRows"></tbody></table>
+    </div>
+    <div id="panelTotals" hidden>
+    <div class="row">
+      <div class="side-total"><h4 style="margin:6px 0 4px">Two Players totals</h4>
+        <table><thead><tr><th>Player</th><th>Wins</th><th>Draws</th><th>Losses</th></tr></thead>
+          <tbody id="totalsTwo"></tbody></table></div>
+      <div class="side-total"><h4 style="margin:6px 0 4px">Vs Computer totals</h4>
+        <table><thead><tr><th>Player</th><th>Wins</th><th>Draws</th><th>Losses</th></tr></thead>
+          <tbody id="totalsVs"></tbody></table></div>
+    </div>
+    </div>
   </div>
 </div>
 
@@ -99,15 +140,31 @@
   <div class="titlebar"><span>New Game</span><span>&#10005;</span></div>
   <div class="body">
     <p class="note" id="setupSavedNote" hidden></p>
-    <label>Mode</label>
-    <select id="setupMode" onchange="modeChanged()"><option>Two Players</option><option>Vs Computer</option></select>
-    <div id="sideRow" hidden><label>You play as</label>
-      <select id="setupSide" onchange="modeChanged()"><option>Cats</option><option>Dogs</option></select></div>
-    <label>Cats player (moves first)</label><input id="setupCats">
-    <label>Dogs player</label><input id="setupDogs">
-    <div class="error" id="setupError"></div>
-    <button class="btn" onclick="startGame()">Start</button>
-    <button class="btn" onclick="hide('setupDialog')">Cancel</button>
+    <input type="hidden" id="setupMode">
+    <!-- STEP 1: only choose the mode -->
+    <div id="modeStep">
+      <p>How do you want to play?</p>
+      <button class="btn" onclick="chooseMode('Two Players')">Two Players</button>
+      <button class="btn" onclick="chooseMode('Vs Computer')">Vs Computer</button>
+      <br><button class="btn" onclick="hide('setupDialog')">Cancel</button>
+    </div>
+    <!-- STEP 2: names (and side, if vs computer) -->
+    <div id="nameStep" hidden>
+      <b>Mode: <span id="modeLabel"></span></b>
+      <div id="sideRow" hidden><label>You play as</label>
+        <select id="setupSide" onchange="modeChanged()"><option>Cats</option><option>Dogs</option></select></div>
+      <label>Cats player (moves first)</label>
+      <div class="ac"><input id="setupCats" autocomplete="off" oninput="nameTyped('Cats')" onfocus="nameTyped('Cats')" onblur="hide('suggestCats')">
+        <div class="suggest" id="suggestCats" hidden></div></div>
+      <label>Dogs player</label>
+      <div class="ac"><input id="setupDogs" autocomplete="off" oninput="nameTyped('Dogs')" onfocus="nameTyped('Dogs')" onblur="hide('suggestDogs')">
+        <div class="suggest" id="suggestDogs" hidden></div></div>
+      <p class="note" id="levelNote"></p>
+      <div class="error" id="setupError"></div>
+      <button class="btn" onclick="showModeStep()">&lt; Back</button>
+      <button class="btn" onclick="startGame()">Start</button>
+      <button class="btn" onclick="hide('setupDialog')">Cancel</button>
+    </div>
   </div>
 </div></div>
 
@@ -116,14 +173,20 @@
   <div class="titlebar"><span>Are you sure?</span><span>&#10005;</span></div>
   <div class="body">
     <p>This game isn't finished. Start a new game?<br>The current game will be thrown away and <b>not</b> recorded.</p>
-    <button class="btn" onclick="hide('confirmDialog'); openSetup()">Yes, start new game</button>
+    <button class="btn" onclick="hide('confirmDialog'); confirmedAction()">Yes, start new game</button>
     <button class="btn" onclick="hide('confirmDialog')">No, keep playing</button>
   </div>
 </div></div>
 
+<!-- WIN MESSAGE (with confetti) - appears, then fades away on its own -->
+<div class="winOverlay" id="winDialog" hidden>
+  <div class="winText" id="winText"></div>
+  <div id="confetti"></div>
+</div>
+
 <!-- REVIEW DIALOG -->
 <div class="overlay" id="reviewDialog" hidden><div class="dialog">
-  <div class="titlebar"><span>Review Game</span><span>&#10005;</span></div>
+  <div class="titlebar"><span>Review Game</span></div>
   <div class="body">
     <div id="reviewTitle" style="font-weight:bold;margin-bottom:8px"></div>
     <div class="row">
@@ -168,8 +231,8 @@ function hide(id) { $(id).hidden = true; }
 
 // ---- Rules (these will be Game.tryMove / Arcade.playMove in Java) ----
 function tryMove(sq) {
-  if (game === null) return "Click New Game to start a game.";
-  if (game.result !== "In progress") return "The game is over. Click New Game to play again.";
+  if (game === null) return "Click Menu to start a game.";
+  if (game.result !== "In progress") return "The game is over. Click Play Again, or Menu to change players.";
   const b = boardAfter(game.moves, game.moves.length);
   if (b[sq] !== "") return "That square is taken. Pick an empty square.";
   game.moves.push(sq);
@@ -184,29 +247,144 @@ function clickSquare(sq) {
   if (game && whoseTurn() === computerSide(game) && game.result === "In progress") return;
   const msg = tryMove(sq);
   $("playError").textContent = msg;
+  if (msg === "") checkForWinner();
   if (msg === "" && game.mode === "Vs Computer" && game.result === "In progress") {
     drawPlay();
     setTimeout(computerMove, 500);
   }
   drawPlay();
 }
-function computerMove() {
-  const b = boardAfter(game.moves, game.moves.length), empty = [];
+// ---- Computer difficulty (Arcade.computerLevel / ComputerPlayer.chooseMove in Java) ----
+const MAX_LEVEL = 5;
+const WINS_NEEDED = [0, 10, 13, 15, 15];   // WINS_NEEDED[level] = net wins to go from that level to the next
+function humanName(g) { return g.cats === "Computer" ? g.dogs : g.cats; }
+// Replays this player's games vs the computer in order. Win +1, loss -1 (not below 0), draw 0.
+// Reaching WINS_NEEDED moves up a level and progress starts again at 0. Levels never go down.
+function levelInfo(name) {
+  let level = 1, progress = 0;
+  for (const r of records) {
+    if (r.mode !== "Vs Computer" || !(same(r.cats, name) || same(r.dogs, name))) continue;
+    if (r.result === "Draw" || level === MAX_LEVEL) continue;
+    const side = same(r.cats, name) ? "Cats" : "Dogs";
+    if (r.result === side + " win") progress++;
+    else if (progress > 0) progress--;
+    if (progress === WINS_NEEDED[level]) { level++; progress = 0; }
+  }
+  return {level: level, progress: progress};
+}
+function computerLevel(name) { return levelInfo(name).level; }
+function levelText(name) {
+  const info = levelInfo(name);
+  if (info.level === MAX_LEVEL) return `Level ${MAX_LEVEL} of ${MAX_LEVEL} (max)`;
+  return `Level ${info.level} of ${MAX_LEVEL}`;
+}
+function drawLevelBox() {
+  $("levelBox").hidden = game.mode !== "Vs Computer";
+  if (game.mode !== "Vs Computer") return;
+  const name = humanName(game), info = levelInfo(name);
+  let percent = 100;   // a full bar at max level
+  if (info.level < MAX_LEVEL) percent = info.progress * 100 / WINS_NEEDED[info.level];
+  $("levelLabel").textContent = levelText(name);
+  $("levelFill").style.width = percent + "%";
+  $("levelBar").title = info.level < MAX_LEVEL ? `Progress to level ${info.level + 1}` : "Max level";
+}
+function findLineMove(b, side) {   // a square that completes 3 in a row for side, or -1
+  for (const l of LINES) {
+    let mine = 0, empty = -1;
+    for (const sq of l) { if (b[sq] === side) mine++; else if (b[sq] === "") empty = sq; }
+    if (mine === 2 && empty !== -1) return empty;
+  }
+  return -1;
+}
+function randomMove(b) {
+  const empty = [];
   for (let i=0;i<9;i++) if (b[i]==="") empty.push(i);
-  tryMove(empty[Math.floor(Math.random()*empty.length)]);
+  return empty[Math.floor(Math.random()*empty.length)];
+}
+function smartMove(b, me) {
+  const other = me === "Cats" ? "Dogs" : "Cats";
+  let sq = findLineMove(b, me);            // 1. win
+  if (sq === -1) sq = findLineMove(b, other);   // 2. block
+  if (sq === -1 && b[4] === "") sq = 4;          // 3. center
+  for (const c of [0,2,6,8]) if (sq === -1 && b[c] === "") sq = c;   // 4. a corner
+  if (sq === -1) sq = randomMove(b);
+  return sq;
+}
+function computerMove() {
+  const b = boardAfter(game.moves, game.moves.length);
+  const level = computerLevel(humanName(game));
+  const playSmart = Math.random() < (level - 1) / (MAX_LEVEL - 1);   // level 1 = never smart, 5 = always
+  tryMove(playSmart ? smartMove(b, computerSide(game)) : randomMove(b));
   drawPlay();
+  checkForWinner();
 }
 
-// ---- New game (Arcade.checkNames / startNewGame) ----
-function clickNewGame() {
-  if (game && game.result === "In progress" && game.moves.length > 0) $("confirmDialog").hidden = false;
-  else openSetup();
+// ---- Win pop-up with confetti ----
+const CONFETTI_COLORS = ["#5b8c5a", "#d9a441", "#f28c28", "#ef476f", "#118ab2", "#a8c69f"];
+function checkForWinner() {
+  if (game.result !== "Cats win" && game.result !== "Dogs win") return;   // still playing, or a draw
+  const winner = game.result === "Cats win" ? game.cats : game.dogs;
+  if (winner === "Computer") return;   // no party when the computer wins
+  showWinPopup(game.mode === "Vs Computer" ? "You Win!" : `${winner}, You Win!`);
+}
+function showWinPopup(text) {
+  $("winText").textContent = text;
+  const box = $("confetti");
+  box.innerHTML = "";
+  for (let i = 0; i < 120; i++) {
+    const piece = document.createElement("div");
+    piece.className = "confetti";
+    piece.style.left = Math.random() * 100 + "%";
+    piece.style.background = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+    piece.style.animationDuration = (2 + Math.random() * 2) + "s";
+    piece.style.animationDelay = Math.random() * 0.8 + "s";
+    box.appendChild(piece);
+  }
+  const pop = $("winDialog");
+  pop.hidden = false;
+  pop.classList.remove("show");
+  void pop.offsetWidth;          // restarts the fade animation if you win twice in a row
+  pop.classList.add("show");
+  clearTimeout(winTimer);
+  winTimer = setTimeout(function () { hide("winDialog"); }, 3000);   // gone after 3 seconds
+}
+let winTimer = null;
+function showLevelNote() {
+  const vs = $("setupMode").value === "Vs Computer";
+  const name = $("setup" + $("setupSide").value).value.trim();
+  $("levelNote").textContent = vs && name !== "" ? `Computer for ${name}: ${levelText(name)}` : "";
+}
+
+// ---- Menu / Play Again (Arcade.checkNames / startNewGame) ----
+let confirmedAction = null;   // what to do if the player says "Yes" in the Are You Sure dialog
+function askIfUnfinished(action) {
+  if (game && game.result === "In progress" && game.moves.length > 0) {
+    confirmedAction = action;
+    $("confirmDialog").hidden = false;
+  } else action();
+}
+function clickMenu() { askIfUnfinished(openSetup); }
+function clickPlayAgain() {
+  if (game === null) { $("playError").textContent = "Click Menu to start a game."; return; }
+  askIfUnfinished(function () { beginGame(game.cats, game.dogs, game.mode); });   // same players, same mode
+}
+function beginGame(c, d, mode) {
+  game = makeGame(c, d, mode);
+  $("playError").textContent = "";
+  drawPlay();
+  if (computerSide(game) === "Cats") setTimeout(computerMove, 500);   // computer is Cats, so it moves first
 }
 function openSetup() {
   const unfinished = game && game.result === "In progress" && game.moves.length > 0;
   $("setupSavedNote").hidden = !unfinished;
   if (unfinished) $("setupSavedNote").innerHTML = `You have an unfinished game: <b>${game.cats} vs ${game.dogs}</b>.<br>Click Cancel to keep playing it.`;
-  $("setupError").textContent = ""; $("setupDialog").hidden = false; modeChanged();
+  $("setupDialog").hidden = false; showModeStep();
+}
+function showModeStep() { $("modeStep").hidden = false; $("nameStep").hidden = true; }
+function chooseMode(m) {
+  $("setupMode").value = m; $("modeLabel").textContent = m;
+  $("setupCats").value = ""; $("setupDogs").value = ""; $("setupError").textContent = "";
+  $("modeStep").hidden = true; $("nameStep").hidden = false; modeChanged();
 }
 function computerSide(g) {
   if (g.mode !== "Vs Computer") return "";
@@ -220,7 +398,37 @@ function modeChanged() {
     box.disabled = isComputerBox;
     if (isComputerBox) box.value = "Computer"; else if (box.value === "Computer") box.value = "";
   }
+  showLevelNote();
 }
+// ---- Name suggestions (Arcade.knownNames / namesStartingWith) ----
+function knownNames() {   // every name in the saved games, once each (ignoring capitals), not "Computer"
+  const names = [];
+  for (const r of records) for (const name of [r.cats, r.dogs]) {
+    if (same(name, "Computer")) continue;
+    let already = false;
+    for (const n of names) if (same(n, name)) already = true;
+    if (!already) names.push(name);
+  }
+  return names;
+}
+function nameTyped(side) {
+  showLevelNote();
+  const box = $("setup" + side), list = $("suggest" + side);
+  const typed = box.value.trim().toLowerCase();
+  let html = "";
+  for (const name of knownNames()) {
+    if (name.toLowerCase().startsWith(typed) && name.toLowerCase() !== typed)
+      html += `<div onmousedown="pickName('${side}', '${name}')">${name}</div>`;
+  }
+  list.innerHTML = html;
+  list.hidden = box.disabled || html === "";
+}
+function pickName(side, name) {
+  $("setup" + side).value = name;   // uses the saved spelling, so totals stay together
+  hide("suggest" + side);
+  showLevelNote();
+}
+
 function checkNames(c, d, mode, human) {
   if (c === "" || d === "") return "Both players need a name.";
   if (c.includes("|") || d.includes("|")) return "Names can't contain the | character.";
@@ -236,17 +444,16 @@ function startGame() {
   const msg = checkNames(c, d, mode, $("setupSide").value);
   $("setupError").textContent = msg;
   if (msg !== "") return;
-  game = makeGame(c, d, mode);
   hide("setupDialog");
-  $("playError").textContent = "";
-  drawPlay();
-  if (computerSide(game) === "Cats") setTimeout(computerMove, 500);   // computer is Cats, so it moves first
+  beginGame(c, d, mode);
 }
 
-// ---- Totals (Arcade.calculateTotals) ----
-function totals() {
+// ---- Totals (Arcade.calculateTotals(mode)) ----
+// One row per name (same name = same player, whether Cats or Dogs). Each mode is counted separately.
+function totals(mode) {
   const list = [];
   for (const r of records) for (const name of [r.cats, r.dogs]) {
+    if (r.mode !== mode) continue;
     let t = list.find(x => same(x.name, name));
     if (!t) { t = {name:name, w:0, d:0, l:0}; list.push(t); }
     const side = same(name, r.cats) ? "Cats" : "Dogs";
@@ -254,10 +461,37 @@ function totals() {
   }
   return list;
 }
-function totalsText(name) {
-  const t = totals().find(x => same(x.name, name));
+function totalsText(name, mode) {
+  const t = totals(mode).find(x => same(x.name, name));
   return t ? `${t.w} W / ${t.d} D / ${t.l} L` : "no games yet";
 }
+
+// ---- Pictures for the board (orange tabby cat, doberman dog) ----
+const CAT_PIC = `<svg viewBox="0 0 100 100">
+  <polygon points="18,44 26,6 48,30" fill="#f28c28"/><polygon points="82,44 74,6 52,30" fill="#f28c28"/>
+  <polygon points="25,36 29,16 40,30" fill="#f7b6b6"/><polygon points="75,36 71,16 60,30" fill="#f7b6b6"/>
+  <ellipse cx="50" cy="58" rx="34" ry="30" fill="#f28c28"/>
+  <path d="M50 30 v12 M40 32 l2 10 M60 32 l-2 10" stroke="#b5500c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M17 56 h10 M18 64 h9 M83 56 h-10 M82 64 h-9" stroke="#b5500c" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="50" cy="72" rx="15" ry="11" fill="#fde3c4"/>
+  <ellipse cx="37" cy="54" rx="6" ry="7" fill="#7cb342"/><ellipse cx="63" cy="54" rx="6" ry="7" fill="#7cb342"/>
+  <ellipse cx="37" cy="54" rx="2" ry="6" fill="#111"/><ellipse cx="63" cy="54" rx="2" ry="6" fill="#111"/>
+  <polygon points="45,66 55,66 50,72" fill="#e07a8a"/>
+  <path d="M50 72 v4 M50 76 q-5 4 -9 1 M50 76 q5 4 9 1" stroke="#7a3a10" stroke-width="1.5" fill="none"/>
+  <path d="M36 72 l-22 -3 M36 75 l-22 3 M64 72 l22 -3 M64 75 l22 3" stroke="#fff" stroke-width="1.2"/>
+</svg>`;
+const DOG_PIC = `<svg viewBox="0 0 100 100">
+  <polygon points="24,46 26,2 44,32" fill="#1f1a17"/><polygon points="76,46 74,2 56,32" fill="#1f1a17"/>
+  <polygon points="29,38 29,14 39,32" fill="#8a4b1a"/><polygon points="71,38 71,14 61,32" fill="#8a4b1a"/>
+  <ellipse cx="50" cy="50" rx="27" ry="29" fill="#1f1a17"/>
+  <ellipse cx="50" cy="76" rx="16" ry="17" fill="#b5651d"/>
+  <path d="M42 60 q8 -6 16 0 l-3 14 h-10 z" fill="#1f1a17"/>
+  <circle cx="38" cy="40" r="4" fill="#b5651d"/><circle cx="62" cy="40" r="4" fill="#b5651d"/>
+  <circle cx="39" cy="50" r="4.5" fill="#5a3210"/><circle cx="61" cy="50" r="4.5" fill="#5a3210"/>
+  <circle cx="40.5" cy="48.5" r="1.5" fill="#fff"/><circle cx="62.5" cy="48.5" r="1.5" fill="#fff"/>
+  <ellipse cx="50" cy="78" rx="7" ry="5" fill="#111"/>
+  <path d="M50 83 v5 M50 88 q-6 4 -10 0 M50 88 q6 4 10 0" stroke="#111" stroke-width="1.8" fill="none"/>
+</svg>`;
 
 // ---- Drawing ----
 function drawBoard(el, b, line, clickable) {
@@ -265,20 +499,23 @@ function drawBoard(el, b, line, clickable) {
   for (let i=0;i<9;i++) {
     const s = document.createElement("button");
     s.className = "sq " + b[i] + (line && line.includes(i) ? " win" : "");
-    s.innerHTML = b[i] === "" ? `<span class="num">${i+1}</span>` : (b[i] === "Cats" ? "Cat" : "Dog");
+    s.innerHTML = b[i] === "" ? "" : (b[i] === "Cats" ? CAT_PIC : DOG_PIC);
+    s.title = b[i];   // hover text says "Cats" or "Dogs"
     if (clickable) s.onclick = () => clickSquare(i);
+    else s.disabled = true;   // review board: look, don't touch
     el.appendChild(s);
   }
 }
 function drawPlay() {
-  if (game === null) { $("status").textContent = "Click New Game to start"; drawBoard($("board"), Array(9).fill(""), null, true); return; }
+  if (game === null) { $("status").textContent = "Click Menu to start"; drawBoard($("board"), Array(9).fill(""), null, true); return; }
   const b = boardAfter(game.moves, game.moves.length);
   drawBoard($("board"), b, winLine(b), true);
   if (game.result === "In progress") $("status").textContent = `${whoseTurn()}' turn: ${currentName()}`;
   else if (game.result === "Draw") $("status").textContent = "It's a draw!";
   else $("status").textContent = `${game.result}! ` + (game.result === "Cats win" ? game.cats : game.dogs) + " wins.";
   $("gameInfo").innerHTML = `<b>Mode:</b> ${game.mode}<br><b>Cats:</b> ${game.cats}<br><b>Dogs:</b> ${game.dogs}<br><b>Moves:</b> ${game.moves.length}`;
-  $("scoreboard").innerHTML = `${game.cats}: ${totalsText(game.cats)}<br>${game.dogs}: ${totalsText(game.dogs)}`;
+  drawLevelBox();
+  $("scoreboard").innerHTML = `<i>${game.mode} games only</i><br>${game.cats}: ${totalsText(game.cats, game.mode)}<br>${game.dogs}: ${totalsText(game.dogs, game.mode)}`;
   $("saved").textContent = "Saved automatically (not really — prototype)";
 }
 function matches(r, name, mode) {
@@ -295,7 +532,17 @@ function drawResults() {
   const empty = records.length === 0 ? "No games played yet. Finish a game and it shows up here." : "No games match this filter.";
   $("recordRows").innerHTML = html || `<tr><td colspan="6">${empty}</td></tr>`;
   $("gameCount").textContent = count + " of " + records.length;
-  $("totalRows").innerHTML = totals().map(t => `<tr><td>${t.name}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td></tr>`).join("");
+  $("totalsTwo").innerHTML = totalsRows("Two Players");
+  $("totalsVs").innerHTML = totalsRows("Vs Computer");
+}
+function totalsRows(mode) {
+  const rows = totals(mode).map(t => `<tr><td>${t.name}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td></tr>`).join("");
+  return rows || `<tr><td colspan="4">No games yet</td></tr>`;
+}
+function showSubTab(t) {
+  $("panelGames").hidden = t !== "games"; $("panelTotals").hidden = t !== "totals";
+  $("subGames").className = "tab" + (t==="games"?" active":""); $("subTotals").className = "tab" + (t==="totals"?" active":"");
+  $("resultsError").textContent = "";
 }
 function loadSamples() { records = records.concat(SAMPLE_RECORDS); selected = -1; drawResults(); }
 function clearFilter() { $("filterName").value = ""; $("filterMode").value = "All"; drawResults(); }

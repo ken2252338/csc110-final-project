@@ -38,21 +38,25 @@
 ### Must (needed for requirements)
 - [ ] F1 Board & rules: legal-move check, whose turn, win check (8 lines), draw check
 - [ ] F2 Play screen: 3×3 clickable board in Cats/Dogs colors, "Cats' turn: Kendra" status, win/draw message
-- [ ] F3 New-game setup: enter names, choose mode, and in Vs Computer choose to play Cats or Dogs
+- [ ] F3 New-game setup (Menu): step 1 choose mode, step 2 enter names, and in Vs Computer choose Cats or Dogs (D13)
 - [ ] F4 Computer opponent: random legal move right after the human moves
-- [ ] F5 New Game / restart, with "Are you sure?" if the current game is unfinished
+- [ ] F5 Menu + Play Again, with "Are you sure?" if the current game is unfinished (D14)
 - [ ] F6 Game records: names, mode, result, move list, added once when a game ends
-- [ ] F7 Results list with player-name + mode filters
-- [ ] F8 Review a past game: step through moves with Previous / Next, plus text move list
-- [ ] F9 Totals: wins / draws / losses per player
+- [ ] F7 Statistics → Game Results list with player-name + mode filters (D17)
+- [ ] F8 Review a past game: step through moves with Previous / Next, plus text move list (Close only, board not clickable)
+- [ ] F9 Statistics → Player Totals: wins / draws / losses per player, separately per mode (D16)
 - [ ] F10 Save & load: current game (names, mode, moves so far) and all game records; sample data file in `data/`
 - [ ] F11 Input checks with clear messages: taken square, blank / duplicate / "Computer" name, move after game over
 ### Should (makes it good)
 - [ ] Highlight the three winning squares
-- [ ] Scoreboard (totals) always visible on the main screen
+- [ ] Scoreboard (totals for the current mode) always visible on the main screen
+- [ ] F12 Computer levels 1–5 per player, smart moves by chance, Computer Level box with progress bar (D15)
+- [ ] F13 Cat / dog pictures on the squares, green theme, bigger board (D18)
+- [ ] F14 Name suggestions from saved names (editable `JComboBox`, D19)
+- [ ] F15 "You Win!" message that hides itself after 3 seconds (D20)
 ### Could (stretch)
-- [ ] Smart computer: takes a winning square, else blocks the human's win, else random
-- [ ] Pick the Cats and Dogs colors
+- [ ] Confetti and fade-out on the win message (D20)
+- [ ] Play Again swaps sides
 
 ## Build order
 <!-- Models + rules first, then UI wiring, then save/load, then polish. -->
@@ -64,6 +68,7 @@
 | Wed Dec 2 – Thu Dec 3 | F4 computer opponent, F5 restart, F6 game records (+ test: recorded once) | ☐ |
 | Thu Dec 3 – Fri Dec 4 | F9 totals (+ tests), F7 results list + filters (+ test) | ☐ |
 | Sat Dec 5 – Sun Dec 6 | F10 save & load (+ round-trip test), sample data; F8 review | ☐ |
+| Sun Dec 6 – Mon Dec 7 | Should items, only once every Must item works: F12 levels (+ tests), F14 suggestions (+ test), F13 pictures, F15 win message | ☐ |
 | Mon Dec 7 | **Feature freeze.** Run the full checklist below. Should items only if all Must items pass | ☐ |
 | Dec 7 – Dec 9 | Bug fixes, fresh-download test, write-up, concept map, slides, demo practice | ☐ |
 

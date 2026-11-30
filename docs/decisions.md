@@ -68,3 +68,44 @@ Newest at the bottom. Template:
 **Decided:** The New Game dialog lets the human choose to play Cats or Dogs against the computer. The computer gets the other side and the name "Computer". Cats still always move first (D1), so if the human picks Dogs, the computer makes the first move as soon as the game starts.
 **Why:** Players wanted to choose their side (found while clicking through the prototype). Keeping "Cats first" means turn order and the save format don't change.
 **Other options:** Human always Cats (old D3); whoever is human moves first (would break D1 and need "who started" saved).
+
+## D13: New Game asks for the mode first, then names
+**Decided:** The New Game dialog has two steps. Step 1 only asks "How do you want to play?" (Two Players / Vs Computer). Step 2 asks for names (and Cats or Dogs in Vs Computer) and has a Back button.
+**Why:** The student wanted the very first choice to be the mode, so the name boxes make sense for the chosen mode.
+**Other options:** One dialog with a mode dropdown (old prototype).
+
+## D14: "Menu" button top right, plus "Play Again"
+**Decided:** The New Game button became **Menu** (top right of the window, opens the D13 dialog). A new **Play Again** button starts a fresh game with the same players, sides and mode, no dialog. Both ask "Are you sure?" if the current game is unfinished (D2 still applies).
+**Why:** Players usually want a rematch; Menu is only needed to change players or mode.
+**Other options:** Swap sides on Play Again (not chosen yet; Cats still first, D1).
+
+## D15: The computer gets harder per player (5 levels)
+**Decided:** Each human player has a computer level, 1 to 5, starting at 1. Against the computer a win is +1 progress, a loss is −1 (never below 0), a draw is 0. Reaching the target moves up a level and progress restarts at 0: 10 to reach level 2, then 13 more, 15 more, 15 more (`WINS_NEEDED = {0, 10, 13, 15, 15}`). Levels never go down. Level 1 = random moves; each level adds a 25% chance of a smart move (win, else block, else center, else a corner); level 5 is always smart. The level is **calculated by replaying the player's Vs Computer records in order**, so nothing new is saved.
+**Why:** Keeps winning interesting. Calculating from records (like totals) means the save format doesn't change and the level can't get out of sync.
+**Other options:** Losses can drop a level (rejected); draws count +1 (rejected); unbeatable minimax at level 5 (too far beyond CSC110 to explain).
+
+## D16: Totals are kept separately per mode
+**Decided:** Wins/draws/losses are calculated separately for Two Players and Vs Computer. Within a mode, one name = one player whether they played Cats or Dogs (names matched ignoring capitals, D5).
+**Why:** Beating a friend and beating the computer are different achievements; mixing them hides both.
+**Other options:** One combined total (old design).
+
+## D17: Statistics tab with two inner tabs
+**Decided:** The Results tab is renamed **Statistics** and holds two inner tabs: **Game Results** (filters, games list, Review) and **Player Totals** (Two Players totals and Vs Computer totals tables). The Review dialog has no ✕ (Close only) and its board can't be clicked.
+**Why:** The page was crowded; splitting it gives the games list and totals room. In Swing it's a `JTabbedPane` inside a `JTabbedPane`.
+**Other options:** Everything on one page (old prototype).
+
+## D18: Look and feel: green-field theme, pet pictures, bigger board
+**Decided:** A calm green/cream color scheme. Taken squares show a picture (orange tabby cat, doberman dog) instead of text; empty squares show nothing (no numbers). The board is bigger and the side boxes smaller. The real app loads `cat.png` and `dog.png` from a new `images/` folder with `ImageIcon`.
+**Why:** The student found the plain look boring and the bright theme clashing. Pictures are clearer than words on the board.
+**Other options:** Text "Cat"/"Dog" on the squares (fallback if images cause trouble).
+**Note:** `images/` is a new top-level folder next to `src/`, `test/`, `data/`. This is the only change to the layout rule.
+
+## D19: Name suggestions while typing
+**Decided:** The name boxes suggest names that already have saved games (any mode), matched by the start of the name ignoring capitals, never "Computer". Picking one uses the saved spelling. In Swing: an editable `JComboBox` filled from `Arcade.knownNames()`.
+**Why:** Avoids typos that would split a player's totals and level (D5, D15).
+**Other options:** Live-filtering popup like the prototype (harder in Swing).
+
+## D20: Win message, extra polish is optional
+**Decided:** When a human wins, "You Win!" (Vs Computer) or "<name>, You Win!" (Two Players) appears over the board and disappears after 3 seconds on its own. No message when the computer wins or on a draw. Confetti and the fade are **Could** items; the basic version is a label hidden by a Swing `Timer`. The Computer Level box shows a `JProgressBar` instead of a "4/13" fraction.
+**Why:** Fun feedback without an OK click; confetti/fade need custom drawing that is hard to explain, so they come last.
+**Other options:** A `JOptionPane` with an OK button (simplest fallback).
