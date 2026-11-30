@@ -24,7 +24,7 @@
 - **Turns:** Cats always move first (D1), then sides alternate.
 - **Win:** three of one side in a row, column, or diagonal. **Draw:** all 9 squares full and no win.
 - **Results:** Cats win, Dogs win, or draw.
-- **Vs Computer:** the human is always Cats; the computer is Dogs, named "Computer", and picks a random empty square (D3).
+- **Vs Computer:** the human picks Cats or Dogs; the computer plays the other side, named "Computer", and picks a random empty square (D3, D12). Cats still move first, so if the computer is Cats it moves as soon as the game starts.
 - **Restart:** New Game during an unfinished game asks "Are you sure?" and throws the game away. It is **not** recorded (D2).
 - **Recording:** a game record is added exactly once, at the moment the game ends.
 - **Totals:** for each player name: wins, draws, losses, calculated from the game records (never stored separately, so they can't drift or double-count). The Computer has totals too.
@@ -38,7 +38,7 @@
 ### Must (needed for requirements)
 - [ ] F1 Board & rules: legal-move check, whose turn, win check (8 lines), draw check
 - [ ] F2 Play screen: 3×3 clickable board in Cats/Dogs colors, "Cats' turn: Kendra" status, win/draw message
-- [ ] F3 New-game setup: enter names, choose mode
+- [ ] F3 New-game setup: enter names, choose mode, and in Vs Computer choose to play Cats or Dogs
 - [ ] F4 Computer opponent: random legal move right after the human moves
 - [ ] F5 New Game / restart, with "Are you sure?" if the current game is unfinished
 - [ ] F6 Game records: names, mode, result, move list, added once when a game ends
@@ -86,7 +86,7 @@
 | 4 | Click a square that's already taken | Message "That square is taken"; turn doesn't change | ☐ |
 | 5 | Click a square after the game is over | Message that the game is over; board doesn't change | ☐ |
 | 6 | Start a game with a blank name, then with two identical names, then with the name "Computer" | Each one is rejected with a clear message | ☐ |
-| 7 | Start a Vs Computer game and make a move | Computer (Dogs) answers with a move on an empty square | ☐ |
+| 7 | Start a Vs Computer game as Cats and make a move; then start one as Dogs | As Cats: Computer (Dogs) answers on an empty square. As Dogs: Computer (Cats) moves first | ☐ |
 | 8 | Finish 2 games, then click New Game | Board clears; both games still in the results list | ☐ |
 | 9 | Click New Game mid-game, confirm | Game is thrown away; results list and totals unchanged | ☐ |
 | 10 | Open results; filter by a player name, then by mode, then both | Only matching games are shown | ☐ |

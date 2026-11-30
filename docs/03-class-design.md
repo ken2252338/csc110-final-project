@@ -14,7 +14,7 @@ classDiagram
         -Game currentGame
         -ArrayList~GameRecord~ records
         -ComputerPlayer computer
-        +startNewGame(String, String, String) String
+        +startNewGame(String, String, String, String) String
         +playMove(int) String
         +filterRecords(String, String) ArrayList~GameRecord~
         +calculateTotals() ArrayList~PlayerTotals~
@@ -211,10 +211,11 @@ starting/restarting, the computer's reply, adding each finished game to the hist
 |---|---|
 | `Arcade()` constructor | no current game, empty history |
 | `Arcade(Game currentGame, ArrayList<GameRecord> records)` | used by `GameStore.load` |
-| `checkNames(String cats, String dogs, String mode)` | `""` or an error: blank, same name, a human named "Computer", contains `\|` (D5, D11) |
-| `startNewGame(String cats, String dogs, String mode)` | trims names, checks them, makes a new `Game` (Dogs = "Computer" in Vs Computer). Throws away an unfinished game (D2); the UI asks "Are you sure?" first |
+| `checkNames(String cats, String dogs, String mode, String humanSide)` | `""` or an error: blank, same name, a human named "Computer", contains `\|` (D5, D11). `humanSide` only matters in Vs Computer |
+| `startNewGame(String cats, String dogs, String mode, String humanSide)` | trims names, checks them, makes a new `Game`. In Vs Computer the side the human didn't pick is named "Computer" (D12); if that is Cats, the computer makes the first move right away. Throws away an unfinished game (D2); the UI asks "Are you sure?" first |
+| `private getComputerSide()` | `CATS` or `DOGS` for whichever side is named "Computer" in Vs Computer, else `""`. Used by `playMove` and `startNewGame` |
 | `hasUnfinishedGame()` | true if there is a current game that isn't over (UI uses it to decide whether to ask) |
-| `playMove(int square)` | `game.tryMove`; if the game ended → `finishGame()`; else in Vs Computer → computer moves, check again. Returns the message |
+| `playMove(int square)` | `game.tryMove`; if the game ended → `finishGame()`; else if it's now the computer's side's turn → computer moves, check again. Returns the message |
 | `private finishGame()` | `records.add(currentGame.toRecord())`. Only called on the move that ends a game, and `tryMove` refuses moves after that, so each game is recorded **once** |
 | `filterRecords(String name, String mode)` | new list of records where `record.matches(name, mode)` |
 | `calculateTotals()` | loop over records, for both players: find or create their `PlayerTotals`, `addResult` |
@@ -246,10 +247,10 @@ To be confirmed after `/ui-prototype`. Each one only calls `Arcade` (or reads wh
 
 | Class | Job |
 |---|---|
-| `Main` | entry point: `GameStore.load()`, then opens `MainWindow` |
+| `Main` | entry point: `GameStore.load()`, then opens `MainWindow`, which pops up the New Game dialog on start (Cancel keeps a saved unfinished game) |
 | `MainWindow` (extends JFrame) | the main window: board, status line, scoreboard, New Game / Results buttons |
 | `BoardPanel` (extends JPanel) | the 3×3 clickable board in Cats/Dogs colors. Also reused by Review |
-| `SetupDialog` (extends JDialog) | enter names, pick a mode, shows `checkNames` messages |
+| `SetupDialog` (extends JDialog) | enter names, pick a mode, in Vs Computer pick Cats or Dogs (computer's box locks to "Computer"), shows `checkNames` messages |
 | `ResultsPanel` | name box + mode dropdown, the filtered list, the totals table, Review button |
 | `ReviewDialog` | `BoardPanel` + Previous / Next using `record.boardAfter(n)`, plus the text move list |
 
@@ -261,8 +262,9 @@ To be confirmed after `/ui-prototype`. Each one only calls `Arcade` (or reads wh
 | Win = 3 in a row/column/diagonal | `Board.getWinner` / `Board.lineWinner` |
 | Draw = board full and no winner | `Game.updateResult` (uses `Board.isFull`) |
 | Names: trimmed, not blank, not the same, human not "Computer", no `\|` | `Arcade.checkNames` |
-| Vs Computer: human is Cats, Dogs is "Computer" | `Arcade.startNewGame` |
+| Vs Computer: human picks a side, the other side is "Computer" | `Arcade.startNewGame` |
 | Computer picks a random empty square | `ComputerPlayer.chooseSquare` |
+| Computer moves first if it is Cats | `Arcade.startNewGame` |
 | Computer replies right after the human's move | `Arcade.playMove` |
 | A finished game is recorded exactly once; abandoned games are never recorded | `Arcade.finishGame` (called only from `playMove`) |
 | Filter by player name AND mode | `GameRecord.matches`, `Arcade.filterRecords` |

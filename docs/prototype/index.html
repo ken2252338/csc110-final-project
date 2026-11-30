@@ -1,0 +1,332 @@
+<!-- THROWAWAY PROTOTYPE: Cats vs Dogs Tic-Tac-Toe. Plain HTML/JS, not part of the Java app. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cats vs Dogs Tic-Tac-Toe (prototype)</title>
+<style>
+  [hidden] { display:none !important; }
+  body { background:#8a9bb0; font-family:Segoe UI, Arial, sans-serif; font-size:14px; margin:0; padding:24px; }
+  .window { width:640px; margin:0 auto; background:#f0f0f0; border:1px solid #555; box-shadow:0 4px 16px #0005; }
+  .titlebar { background:#2d5d9f; color:#fff; padding:6px 10px; font-weight:bold; display:flex; justify-content:space-between; }
+  .tabs { display:flex; border-bottom:1px solid #999; padding:6px 8px 0; gap:4px; }
+  .tab { padding:6px 14px; border:1px solid #999; border-bottom:none; background:#ddd; cursor:pointer; }
+  .tab.active { background:#f0f0f0; font-weight:bold; position:relative; top:1px; }
+  .page { padding:14px; min-height:420px; }
+  .row { display:flex; gap:16px; }
+  .board { display:grid; grid-template-columns:repeat(3,90px); gap:4px; background:#333; padding:4px; width:max-content; }
+  .board.small { grid-template-columns:repeat(3,56px); }
+  .sq { width:90px; height:90px; background:#fff; border:none; font-size:22px; font-weight:bold; cursor:pointer; }
+  .small .sq { width:56px; height:56px; font-size:15px; cursor:default; }
+  .sq .num { color:#bbb; font-size:13px; font-weight:normal; }
+  .sq.Cats { background:#ffd8a8; color:#c25e00; }
+  .sq.Dogs { background:#c5dcff; color:#1d4f9c; }
+  .sq.win { outline:4px solid #2a9d3a; outline-offset:-4px; }
+  .status { font-size:18px; font-weight:bold; margin:0 0 8px; }
+  .error { color:#c00; min-height:20px; margin:6px 0; }
+  .saved { color:#2a7a2a; font-size:12px; min-height:16px; }
+  .side { flex:1; }
+  fieldset { border:1px solid #aaa; margin:0 0 10px; }
+  button.btn { padding:5px 14px; margin:4px 4px 0 0; cursor:pointer; }
+  table { border-collapse:collapse; width:100%; background:#fff; }
+  th, td { border:1px solid #bbb; padding:3px 6px; text-align:left; }
+  th { background:#e2e2e2; }
+  tr.sel td { background:#cde3ff; }
+  tbody tr { cursor:pointer; }
+  .scroll { max-height:170px; overflow-y:auto; margin-bottom:10px; }
+  .overlay { position:fixed; inset:0; background:#0004; display:flex; align-items:center; justify-content:center; }
+  .dialog { background:#f0f0f0; border:1px solid #555; min-width:320px; box-shadow:0 4px 16px #0006; }
+  .dialog .body { padding:14px; }
+  .dialog label { display:block; margin:8px 0 2px; }
+  .dialog input, .dialog select { width:220px; padding:3px; }
+  .note { color:#666; font-size:12px; }
+  ol { margin:4px 0; padding-left:22px; max-height:180px; overflow-y:auto; }
+  li.now { font-weight:bold; background:#ffeeb0; }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar"><span>Cats vs Dogs Tic-Tac-Toe</span><span>_ &#9633; &#10005;</span></div>
+  <div class="tabs">
+    <div class="tab active" id="tabPlay" onclick="showTab('play')">Play</div>
+    <div class="tab" id="tabResults" onclick="showTab('results')">Results</div>
+  </div>
+
+  <!-- PLAY TAB -->
+  <div class="page" id="pagePlay">
+    <p class="status" id="status"></p>
+    <div class="row">
+      <div>
+        <div class="board" id="board"></div>
+        <div class="error" id="playError"></div>
+        <div class="saved" id="saved"></div>
+      </div>
+      <div class="side">
+        <fieldset><legend>Game</legend>
+          <div id="gameInfo"></div>
+          <button class="btn" onclick="clickNewGame()">New Game</button>
+        </fieldset>
+        <fieldset><legend>Scoreboard</legend><div id="scoreboard"></div></fieldset>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS TAB -->
+  <div class="page" id="pageResults" hidden>
+    <div>
+      Player name: <input id="filterName" oninput="drawResults()" size="12">
+      Mode: <select id="filterMode" onchange="drawResults()">
+        <option>All</option><option>Two Players</option><option>Vs Computer</option>
+      </select>
+      <button class="btn" onclick="clearFilter()">Clear</button>
+    </div>
+    <h4 style="margin:10px 0 4px">Games (<span id="gameCount"></span>)</h4>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Cats</th><th>Dogs</th><th>Mode</th><th>Result</th><th>Moves</th></tr></thead>
+      <tbody id="recordRows"></tbody>
+    </table></div>
+    <button class="btn" onclick="openReview()">Review selected game</button>
+    <button class="btn" onclick="loadSamples()">Load sample games (for testing)</button>
+    <div class="error" id="resultsError"></div>
+    <h4 style="margin:6px 0 4px">Totals (all games)</h4>
+    <table><thead><tr><th>Player</th><th>Wins</th><th>Draws</th><th>Losses</th></tr></thead>
+      <tbody id="totalRows"></tbody></table>
+  </div>
+</div>
+
+<!-- NEW GAME DIALOG -->
+<div class="overlay" id="setupDialog" hidden><div class="dialog">
+  <div class="titlebar"><span>New Game</span><span>&#10005;</span></div>
+  <div class="body">
+    <p class="note" id="setupSavedNote" hidden></p>
+    <label>Mode</label>
+    <select id="setupMode" onchange="modeChanged()"><option>Two Players</option><option>Vs Computer</option></select>
+    <div id="sideRow" hidden><label>You play as</label>
+      <select id="setupSide" onchange="modeChanged()"><option>Cats</option><option>Dogs</option></select></div>
+    <label>Cats player (moves first)</label><input id="setupCats">
+    <label>Dogs player</label><input id="setupDogs">
+    <div class="error" id="setupError"></div>
+    <button class="btn" onclick="startGame()">Start</button>
+    <button class="btn" onclick="hide('setupDialog')">Cancel</button>
+  </div>
+</div></div>
+
+<!-- ARE YOU SURE DIALOG -->
+<div class="overlay" id="confirmDialog" hidden><div class="dialog">
+  <div class="titlebar"><span>Are you sure?</span><span>&#10005;</span></div>
+  <div class="body">
+    <p>This game isn't finished. Start a new game?<br>The current game will be thrown away and <b>not</b> recorded.</p>
+    <button class="btn" onclick="hide('confirmDialog'); openSetup()">Yes, start new game</button>
+    <button class="btn" onclick="hide('confirmDialog')">No, keep playing</button>
+  </div>
+</div></div>
+
+<!-- REVIEW DIALOG -->
+<div class="overlay" id="reviewDialog" hidden><div class="dialog">
+  <div class="titlebar"><span>Review Game</span><span>&#10005;</span></div>
+  <div class="body">
+    <div id="reviewTitle" style="font-weight:bold;margin-bottom:8px"></div>
+    <div class="row">
+      <div>
+        <div class="board small" id="reviewBoard"></div>
+        <p id="reviewStep"></p>
+        <button class="btn" onclick="reviewStepBy(-1)">&lt; Previous</button>
+        <button class="btn" onclick="reviewStepBy(1)">Next &gt;</button>
+      </div>
+      <div><b>Moves</b><ol id="reviewMoves"></ol></div>
+    </div>
+    <button class="btn" onclick="hide('reviewDialog')">Close</button>
+  </div>
+</div></div>
+
+<script>
+// ---- Starts empty. "Load sample games" adds fake games (same shape as data/records.txt) ----
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let records = [];
+const SAMPLE_RECORDS = [
+  rec("Kendra","Sam","Two Players","Cats win",[0,4,1,8,2]),
+  rec("Sam","Computer","Vs Computer","Dogs win",[0,4,8,2,1,6]),
+  rec("Kendra","Sam","Two Players","Draw",[4,0,8,2,1,7,6,3,5]),
+  rec("Priya","Kendra","Two Players","Dogs win",[0,4,1,2,8,6]),
+  rec("Kendra","Computer","Vs Computer","Cats win",[4,0,2,6,3,8,5]),
+  rec("Marcus","Priya","Two Players","Cats win",[6,0,7,1,8]),
+  rec("Priya","Computer","Vs Computer","Draw",[4,0,2,6,3,5,1,7,8])
+];
+let game = null;   // no saved game yet
+let selected = -1, reviewRec = null, reviewN = 0;
+
+function rec(c,d,m,r,moves) { return {cats:c, dogs:d, mode:m, result:r, moves:moves}; }
+function makeGame(c,d,m) { return {cats:c, dogs:d, mode:m, moves:[], result:"In progress"}; }
+function sideOf(i) { return i % 2 === 0 ? "Cats" : "Dogs"; }
+function boardAfter(moves, n) { const b = Array(9).fill(""); for (let i=0;i<n;i++) b[moves[i]] = sideOf(i); return b; }
+function winLine(b) { for (const l of LINES) if (b[l[0]] && b[l[0]]===b[l[1]] && b[l[1]]===b[l[2]]) return l; return null; }
+function whoseTurn() { return sideOf(game.moves.length); }
+function currentName() { return whoseTurn()==="Cats" ? game.cats : game.dogs; }
+function same(a,b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
+function $(id) { return document.getElementById(id); }
+function hide(id) { $(id).hidden = true; }
+
+// ---- Rules (these will be Game.tryMove / Arcade.playMove in Java) ----
+function tryMove(sq) {
+  if (game === null) return "Click New Game to start a game.";
+  if (game.result !== "In progress") return "The game is over. Click New Game to play again.";
+  const b = boardAfter(game.moves, game.moves.length);
+  if (b[sq] !== "") return "That square is taken. Pick an empty square.";
+  game.moves.push(sq);
+  const nb = boardAfter(game.moves, game.moves.length);
+  const w = winLine(nb);
+  if (w) game.result = nb[w[0]] + " win";
+  else if (game.moves.length === 9) game.result = "Draw";
+  if (game.result !== "In progress") records.push(rec(game.cats, game.dogs, game.mode, game.result, game.moves.slice()));
+  return "";
+}
+function clickSquare(sq) {
+  if (game && whoseTurn() === computerSide(game) && game.result === "In progress") return;
+  const msg = tryMove(sq);
+  $("playError").textContent = msg;
+  if (msg === "" && game.mode === "Vs Computer" && game.result === "In progress") {
+    drawPlay();
+    setTimeout(computerMove, 500);
+  }
+  drawPlay();
+}
+function computerMove() {
+  const b = boardAfter(game.moves, game.moves.length), empty = [];
+  for (let i=0;i<9;i++) if (b[i]==="") empty.push(i);
+  tryMove(empty[Math.floor(Math.random()*empty.length)]);
+  drawPlay();
+}
+
+// ---- New game (Arcade.checkNames / startNewGame) ----
+function clickNewGame() {
+  if (game && game.result === "In progress" && game.moves.length > 0) $("confirmDialog").hidden = false;
+  else openSetup();
+}
+function openSetup() {
+  const unfinished = game && game.result === "In progress" && game.moves.length > 0;
+  $("setupSavedNote").hidden = !unfinished;
+  if (unfinished) $("setupSavedNote").innerHTML = `You have an unfinished game: <b>${game.cats} vs ${game.dogs}</b>.<br>Click Cancel to keep playing it.`;
+  $("setupError").textContent = ""; $("setupDialog").hidden = false; modeChanged();
+}
+function computerSide(g) {
+  if (g.mode !== "Vs Computer") return "";
+  return g.cats === "Computer" ? "Cats" : "Dogs";
+}
+function modeChanged() {
+  const vs = $("setupMode").value === "Vs Computer", human = $("setupSide").value;
+  $("sideRow").hidden = !vs;
+  for (const box of [$("setupCats"), $("setupDogs")]) {
+    const isComputerBox = vs && box.id !== "setup" + human;
+    box.disabled = isComputerBox;
+    if (isComputerBox) box.value = "Computer"; else if (box.value === "Computer") box.value = "";
+  }
+}
+function checkNames(c, d, mode, human) {
+  if (c === "" || d === "") return "Both players need a name.";
+  if (c.includes("|") || d.includes("|")) return "Names can't contain the | character.";
+  const humanCatsBad = (mode === "Two Players" || human === "Cats") && same(c, "Computer");
+  const humanDogsBad = (mode === "Two Players" || human === "Dogs") && same(d, "Computer");
+  if (humanCatsBad || humanDogsBad)
+    return "\"Computer\" is the computer player's name. Please pick a different name.";
+  if (same(c, d)) return "The two players need different names.";
+  return "";
+}
+function startGame() {
+  const mode = $("setupMode").value, c = $("setupCats").value.trim(), d = $("setupDogs").value.trim();
+  const msg = checkNames(c, d, mode, $("setupSide").value);
+  $("setupError").textContent = msg;
+  if (msg !== "") return;
+  game = makeGame(c, d, mode);
+  hide("setupDialog");
+  $("playError").textContent = "";
+  drawPlay();
+  if (computerSide(game) === "Cats") setTimeout(computerMove, 500);   // computer is Cats, so it moves first
+}
+
+// ---- Totals (Arcade.calculateTotals) ----
+function totals() {
+  const list = [];
+  for (const r of records) for (const name of [r.cats, r.dogs]) {
+    let t = list.find(x => same(x.name, name));
+    if (!t) { t = {name:name, w:0, d:0, l:0}; list.push(t); }
+    const side = same(name, r.cats) ? "Cats" : "Dogs";
+    if (r.result === "Draw") t.d++; else if (r.result === side + " win") t.w++; else t.l++;
+  }
+  return list;
+}
+function totalsText(name) {
+  const t = totals().find(x => same(x.name, name));
+  return t ? `${t.w} W / ${t.d} D / ${t.l} L` : "no games yet";
+}
+
+// ---- Drawing ----
+function drawBoard(el, b, line, clickable) {
+  el.innerHTML = "";
+  for (let i=0;i<9;i++) {
+    const s = document.createElement("button");
+    s.className = "sq " + b[i] + (line && line.includes(i) ? " win" : "");
+    s.innerHTML = b[i] === "" ? `<span class="num">${i+1}</span>` : (b[i] === "Cats" ? "Cat" : "Dog");
+    if (clickable) s.onclick = () => clickSquare(i);
+    el.appendChild(s);
+  }
+}
+function drawPlay() {
+  if (game === null) { $("status").textContent = "Click New Game to start"; drawBoard($("board"), Array(9).fill(""), null, true); return; }
+  const b = boardAfter(game.moves, game.moves.length);
+  drawBoard($("board"), b, winLine(b), true);
+  if (game.result === "In progress") $("status").textContent = `${whoseTurn()}' turn: ${currentName()}`;
+  else if (game.result === "Draw") $("status").textContent = "It's a draw!";
+  else $("status").textContent = `${game.result}! ` + (game.result === "Cats win" ? game.cats : game.dogs) + " wins.";
+  $("gameInfo").innerHTML = `<b>Mode:</b> ${game.mode}<br><b>Cats:</b> ${game.cats}<br><b>Dogs:</b> ${game.dogs}<br><b>Moves:</b> ${game.moves.length}`;
+  $("scoreboard").innerHTML = `${game.cats}: ${totalsText(game.cats)}<br>${game.dogs}: ${totalsText(game.dogs)}`;
+  $("saved").textContent = "Saved automatically (not really — prototype)";
+}
+function matches(r, name, mode) {
+  return (name === "" || same(r.cats, name) || same(r.dogs, name)) && (mode === "All" || r.mode === mode);
+}
+function drawResults() {
+  const name = $("filterName").value.trim(), mode = $("filterMode").value;
+  let html = "", count = 0;
+  records.forEach((r, i) => {
+    if (!matches(r, name, mode)) return;
+    count++;
+    html += `<tr class="${i===selected?"sel":""}" onclick="selected=${i};drawResults()"><td>${i+1}</td><td>${r.cats}</td><td>${r.dogs}</td><td>${r.mode}</td><td>${r.result}</td><td>${r.moves.length}</td></tr>`;
+  });
+  const empty = records.length === 0 ? "No games played yet. Finish a game and it shows up here." : "No games match this filter.";
+  $("recordRows").innerHTML = html || `<tr><td colspan="6">${empty}</td></tr>`;
+  $("gameCount").textContent = count + " of " + records.length;
+  $("totalRows").innerHTML = totals().map(t => `<tr><td>${t.name}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td></tr>`).join("");
+}
+function loadSamples() { records = records.concat(SAMPLE_RECORDS); selected = -1; drawResults(); }
+function clearFilter() { $("filterName").value = ""; $("filterMode").value = "All"; drawResults(); }
+function showTab(t) {
+  $("pagePlay").hidden = t !== "play"; $("pageResults").hidden = t !== "results";
+  $("tabPlay").className = "tab" + (t==="play"?" active":""); $("tabResults").className = "tab" + (t==="results"?" active":"");
+  $("resultsError").textContent = "";
+  if (t === "results") drawResults(); else drawPlay();
+}
+
+// ---- Review (GameRecord.boardAfter) ----
+function openReview() {
+  if (selected < 0) { $("resultsError").textContent = "Pick a game in the list first."; return; }
+  $("resultsError").textContent = "";
+  reviewRec = records[selected]; reviewN = 0;
+  $("reviewTitle").textContent = `${reviewRec.cats} (Cats) vs ${reviewRec.dogs} (Dogs) — ${reviewRec.mode} — ${reviewRec.result}`;
+  $("reviewMoves").innerHTML = reviewRec.moves.map((sq,i) => `<li>${sideOf(i)} took square ${sq+1}</li>`).join("");
+  $("reviewDialog").hidden = false;
+  drawReview();
+}
+function reviewStepBy(d) { reviewN = Math.max(0, Math.min(reviewRec.moves.length, reviewN + d)); drawReview(); }
+function drawReview() {
+  const b = boardAfter(reviewRec.moves, reviewN);
+  drawBoard($("reviewBoard"), b, reviewN === reviewRec.moves.length ? winLine(b) : null, false);
+  $("reviewStep").textContent = `Move ${reviewN} of ${reviewRec.moves.length}`;
+  const items = $("reviewMoves").children;
+  for (let i=0;i<items.length;i++) items[i].className = i === reviewN-1 ? "now" : "";
+}
+
+drawPlay();
+openSetup();   // on startup, only the New Game dialog pops up
+</script>
+</body>
+</html>

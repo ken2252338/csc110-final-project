@@ -31,3 +31,16 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** I made 4 decisions: methods return a `String` error message, squares are numbered 0–8, totals use the first spelling of a name, and there are two save files. Claude then made 4 choices on its own (no `|` in names, `current.txt` empty after a game ends, `playMove` also makes the computer's move, loading replays the moves). I reviewed and approved all of them. I picked Claude's recommendation every time and didn't reject anything.
 - **What I learned:** The manager class (`Arcade`) owns the current game *and* the history, and every rule goes through it. I first said `PlayerTotals` "stores" the counts, and Claude corrected me: totals are *calculated* from the records every time, so they're never saved and can't drift.
 - **Next:** `/ui-prototype` (due Mon Nov 30 along with the plan and this design).
+
+## 2026-11-29 — UI prototype
+- **Goal:** Build a clickable HTML prototype of my app and use it to find problems before writing any Swing code (`docs/prototype/index.html`, `docs/04-ui-prototype.md`).
+- **What I asked for:** `/ui-prototype`. I accepted Claude's screen list and 3 recommendations: the Play tab opens first, errors show as a red line, and totals appear on both tabs. Then I clicked through the prototype.
+- **How I steered / corrected Claude:**
+  - **I caught a bug:** too many popups showed when the prototype opened, and the Review dialog was stuck on screen. I said only the New Game dialog should pop up at the start.
+  - **I changed a rule:** I asked to pick Cats or Dogs in Vs Computer mode, and chose to keep "Cats always move first." That replaced part of D3 with D12 and changed `Arcade.startNewGame`/`checkNames` in the class design.
+  - **I questioned the history:** I noticed past games I had never played, including Computer games. Claude explained they were fake sample data and changed the prototype to start empty, with a "Load sample games" button.
+  - Finally, I asked Claude to verify that all Nov 30 files were present and that the screenshot links worked.
+- **What I learned:**
+  - A prototype is a cheap draft for finding problems early. Changing one rule (picking a side) touches the plan, the class design and decisions.
+  - Claude corrected my answer about `SetupDialog`. The rule belongs in `Arcade` (the model) so it's separate from the UI and can be tested. `SetupDialog` only shows the boxes and passes the input along.
+- **Next:** `/build-feature` F1 board & rules (+ tests).

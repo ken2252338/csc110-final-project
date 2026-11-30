@@ -22,6 +22,7 @@ Newest at the bottom. Template:
 **Decided:** The human always plays Cats (so moves first). The computer plays Dogs under the name "Computer", and its results count in the totals like any player.
 **Why:** One fixed setup means fewer cases to handle, and the Computer's record makes the stats more interesting.
 **Other options:** Let the human pick a side; leave the Computer out of totals.
+**Update:** the "human is always Cats" part was replaced by D12.
 
 ## D4: Auto-save after every move and every finished game
 **Decided:** The app saves to `data/` automatically after each move and when a game ends. No Save button.
@@ -62,3 +63,8 @@ Newest at the bottom. Template:
 **Decided:** `data/records.txt` holds one finished game per line and `data/current.txt` holds the unfinished game (empty if there isn't one). Each game is saved as its names, mode, result and move list. The board isn't saved: loading replays the moves. Names can't contain `|`, since that character separates the fields.
 **Why:** One line format per file keeps the load code simple. Rebuilding the board by replaying moves uses the same rules as playing, so a loaded game can't end up in an impossible state.
 **Other options:** One file with `RECORD|`/`CURRENT|` line prefixes; save the board squares too.
+
+## D12: In Vs Computer the human picks Cats or Dogs
+**Decided:** The New Game dialog lets the human choose to play Cats or Dogs against the computer. The computer gets the other side and the name "Computer". Cats still always move first (D1), so if the human picks Dogs, the computer makes the first move as soon as the game starts.
+**Why:** Players wanted to choose their side (found while clicking through the prototype). Keeping "Cats first" means turn order and the save format don't change.
+**Other options:** Human always Cats (old D3); whoever is human moves first (would break D1 and need "who started" saved).
