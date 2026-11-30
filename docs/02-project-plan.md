@@ -1,40 +1,97 @@
 # Project Plan
-<!-- Fill with /project-plan. Due Mon Nov 30. -->
+<!-- Filled with /project-plan. Due Mon Nov 30. -->
+
+**Project:** Cats vs Dogs Tic-Tac-Toe (Arcade Game) · **Feature freeze:** Mon Dec 7 · **Final + demo:** Wed Dec 9
 
 ## Requirements → features
-<!-- Every official requirement must map to at least one feature. -->
+<!-- Every official requirement maps to at least one feature. -->
 | Requirement (official) | Feature(s) | Priority |
 |---|---|---|
-| | | Must |
+| Correct rules + visible game state: legal moves, alternating turns, row/column/diagonal wins, draws | F1 Board & rules, F2 Play screen | Must |
+| Two modes: two local players or a computer opponent making legal moves | F3 New-game setup, F4 Computer opponent | Must |
+| Restart without deleting past results | F5 New Game / restart | Must |
+| Record of completed games: player names, mode, result, move history | F6 Game records | Must |
+| Filter results by player or mode | F7 Results list + filters | Must |
+| Review a game's moves | F8 Review a game | Must |
+| Calculated win/draw/loss totals, each completed game counted once | F9 Totals | Must |
+| Save and reopen the unfinished game and past results, with everything needed to resume | F10 Save & load | Must |
+| Data in classes/objects and `ArrayList`s, kept consistent when things change | F1, F6, F9, F10 (one manager class owns the lists) | Must |
+| Bad input rejected with clear messages | F11 Input checks & messages | Must |
 
 ## Rules I decided
-<!-- The exact rules the requirements leave open. Example: "Win = 3 pts, draw = 1, loss = 0". -->
--
+<!-- Full reasons are in docs/decisions.md. -->
+- **Board:** 3×3. A move is legal only on an empty square while the game is not over. (rules)
+- **Turns:** Cats always move first (D1), then sides alternate.
+- **Win:** three of one side in a row, column, or diagonal. **Draw:** all 9 squares full and no win.
+- **Results:** Cats win, Dogs win, or draw.
+- **Vs Computer:** the human is always Cats; the computer is Dogs, named "Computer", and picks a random empty square (D3).
+- **Restart:** New Game during an unfinished game asks "Are you sure?" and throws the game away. It is **not** recorded (D2).
+- **Recording:** a game record is added exactly once, at the moment the game ends.
+- **Totals:** for each player name: wins, draws, losses, calculated from the game records (never stored separately, so they can't drift or double-count). The Computer has totals too.
+- **Names:** trimmed and matched ignoring capitals. Blank names, two identical names, and a human named "Computer" are rejected (D5).
+- **Filter:** player name box AND mode dropdown (All / Two Players / Vs Computer), used together. A game matches a name if either player has it (D6).
+- **Review:** empty board + Previous / Next buttons that replay moves, plus a text move list (D7).
+- **Saving:** automatic after every move and when a game ends (D4). Plain text files in `data/`, fields split by `|`.
+- **Missing or empty save file:** the app starts with no history and no current game (no crash).
 
 ## Features by priority
 ### Must (needed for requirements)
-- [ ]
+- [ ] F1 Board & rules: legal-move check, whose turn, win check (8 lines), draw check
+- [ ] F2 Play screen: 3×3 clickable board in Cats/Dogs colors, "Cats' turn: Kendra" status, win/draw message
+- [ ] F3 New-game setup: enter names, choose mode
+- [ ] F4 Computer opponent: random legal move right after the human moves
+- [ ] F5 New Game / restart, with "Are you sure?" if the current game is unfinished
+- [ ] F6 Game records: names, mode, result, move list, added once when a game ends
+- [ ] F7 Results list with player-name + mode filters
+- [ ] F8 Review a past game: step through moves with Previous / Next, plus text move list
+- [ ] F9 Totals: wins / draws / losses per player
+- [ ] F10 Save & load: current game (names, mode, moves so far) and all game records; sample data file in `data/`
+- [ ] F11 Input checks with clear messages: taken square, blank / duplicate / "Computer" name, move after game over
 ### Should (makes it good)
-- [ ]
+- [ ] Highlight the three winning squares
+- [ ] Scoreboard (totals) always visible on the main screen
 ### Could (stretch)
-- [ ]
+- [ ] Smart computer: takes a winning square, else blocks the human's win, else random
+- [ ] Pick the Cats and Dogs colors
 
 ## Build order
-<!-- Models + rules first, then UI wiring, then save/load, then polish. Fit to the calendar. -->
+<!-- Models + rules first, then UI wiring, then save/load, then polish. -->
 | When | Build | Done? |
 |---|---|---|
-| by Mon Nov 30 | Plan, design, clickable HTML prototype | ☐ |
-| Nov 30 – Dec 2 | | ☐ |
-| Dec 2 – Dec 7 | | ☐ |
-| Dec 7 – Dec 9 | Bug fixes, write-up, slides, demo practice | ☐ |
+| by Mon Nov 30 | Plan, class design, clickable HTML prototype | ☐ |
+| Mon Nov 30 – Tue Dec 1 | F1 board & rules (+ tests), F11 name checks (+ tests) | ☐ |
+| Tue Dec 1 – Wed Dec 2 | F2 play screen + F3 setup: two people can play a full game | ☐ |
+| Wed Dec 2 – Thu Dec 3 | F4 computer opponent, F5 restart, F6 game records (+ test: recorded once) | ☐ |
+| Thu Dec 3 – Fri Dec 4 | F9 totals (+ tests), F7 results list + filters (+ test) | ☐ |
+| Sat Dec 5 – Sun Dec 6 | F10 save & load (+ round-trip test), sample data; F8 review | ☐ |
+| Mon Dec 7 | **Feature freeze.** Run the full checklist below. Should items only if all Must items pass | ☐ |
+| Dec 7 – Dec 9 | Bug fixes, fresh-download test, write-up, concept map, slides, demo practice | ☐ |
 
 ## Risks
 | Risk | What I'll do about it |
 |---|---|
-| | |
+| Swing code is hard to understand and explain (my biggest worry) | Keep all rules in model classes; use `/explain-it` on each UI class right after it's built |
+| Save/load bugs lose data or crash on startup | Build it in one focused step with a round-trip test; handle a missing file by starting fresh |
+| Running out of Claude usage | One feature per chat, `/checkpoint` then `/clear` after each |
+| Falling behind before Dec 7 | Do Must features in order; F8 can fall back to a text-only move list; skip Should/Could |
+| App doesn't compile from a fresh download | Clone the repo into a new folder and run `bash run.sh` before Dec 9 |
 
 ## Manual test checklist
-<!-- One or two per requirement. These become your demo steps and how the instructor tests. -->
+<!-- These are also demo steps and how the instructor tests. -->
 | # | Do this | Expect this | Pass? |
 |---|---|---|---|
-| 1 | | | ☐ |
+| 1 | Start a Two Players game; Cats play top row (Dogs play elsewhere) | Turns alternate Cats/Dogs; "Cats win!" after the 3rd Cat in the row | ☐ |
+| 2 | Win on a column, then on a diagonal | Win detected each time | ☐ |
+| 3 | Fill the board with no three in a row | "It's a draw" | ☐ |
+| 4 | Click a square that's already taken | Message "That square is taken"; turn doesn't change | ☐ |
+| 5 | Click a square after the game is over | Message that the game is over; board doesn't change | ☐ |
+| 6 | Start a game with a blank name, then with two identical names, then with the name "Computer" | Each one is rejected with a clear message | ☐ |
+| 7 | Start a Vs Computer game and make a move | Computer (Dogs) answers with a move on an empty square | ☐ |
+| 8 | Finish 2 games, then click New Game | Board clears; both games still in the results list | ☐ |
+| 9 | Click New Game mid-game, confirm | Game is thrown away; results list and totals unchanged | ☐ |
+| 10 | Open results; filter by a player name, then by mode, then both | Only matching games are shown | ☐ |
+| 11 | Pick a game and click Review; press Next / Previous | Moves replay in order on the board; move list matches | ☐ |
+| 12 | Check totals after a known set of games | Wins/draws/losses match by hand; each game counted once | ☐ |
+| 13 | Play 2 moves, close the app, reopen | Same board, same names, same player's turn; history still there | ☐ |
+| 14 | Delete/rename the save file, start the app | App starts with empty history, no crash | ☐ |
+| 15 | Fresh download of the repo, run `bash run.sh` | Compiles and opens with the sample data | ☐ |
