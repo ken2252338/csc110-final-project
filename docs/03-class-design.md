@@ -272,6 +272,7 @@ starting/restarting, the computer's reply, adding each finished game to the hist
 | Fields (all private) | Type | Meaning |
 |---|---|---|
 | currentGame | Game | the game on screen; `null` before the first game |
+| savedGame | Game | the one paused game from **Save Game** (D23), or `null` |
 | records | ArrayList&lt;GameRecord&gt; | all finished games, oldest first |
 | computer | ComputerPlayer | picks moves in Vs Computer |
 
@@ -283,6 +284,9 @@ starting/restarting, the computer's reply, adding each finished game to the hist
 | `startNewGame(String cats, String dogs, String mode, String humanSide)` | trims names, checks them, makes a new `Game`. In Vs Computer the side the human didn't pick is named "Computer" (D12); if that is Cats, the computer makes the first move right away. Throws away an unfinished game (D2); the UI asks "Are you sure?" first |
 | `private getComputerSide()` | `CATS` or `DOGS` for whichever side is named "Computer" in Vs Computer, else `""`. Used by `playMove` and `startNewGame` |
 | `playAgain()` | starts a new game with the current game's names, mode and sides (D14). Returns an error if there is no current game |
+| `saveGame()` | `""` or an error: no game in progress / no moves yet / computer's turn. Moves `currentGame` into `savedGame` (replacing any older one) and sets `currentGame` to `null` (D23) |
+| `resumeSavedGame()` | `""` or "no saved game". Moves `savedGame` back to `currentGame` with the same players and moves |
+| `hasSavedGame()` | true if `savedGame` isn't `null` (the Menu dialog shows Resume; the Store stays locked) |
 | `hasUnfinishedGame()` | true if there is a current game that isn't over (UI uses it to decide whether to ask) |
 | `playMove(int square)` | `game.tryMove`; if the game ended → `finishGame()`; else if it's now the computer's side's turn → `computer.chooseSquare(board, computerSide, calculateLevel(humanName).getLevel())`, check again. Returns the message |
 | `private getHumanName()` | in Vs Computer, the name that isn't "Computer" |
@@ -311,7 +315,7 @@ starting/restarting, the computer's reply, adding each finished game to the hist
 
 | Method | Purpose |
 |---|---|
-| `save(Arcade arcade)` | rewrites both files. `current.txt` gets one line if the game is unfinished, otherwise it is left empty |
+| `save(Arcade arcade)` | rewrites the files. `current.txt` gets one line if the game is unfinished, otherwise it is left empty; `saved.txt` the same for the saved game (D23) |
 | `load()` | returns an `Arcade`. Missing or empty files → empty history / no current game (no crash). Bad lines are skipped |
 | `private recordToLine(GameRecord r)` / `lineToRecord(String line)` | one record ↔ one line |
 | `private movesToText(ArrayList<Move> moves)` / `textToMoves(String text)` | `"4,0,8"` ↔ moves (sides alternate starting with Cats) |
@@ -325,7 +329,7 @@ Confirmed by the prototype (`docs/04-ui-prototype.md`). Each one only calls `Arc
 | Class | Job |
 |---|---|
 | `Main` | entry point: `GameStore.load()`, then opens `MainWindow`, which pops up the New Game dialog on start (Cancel keeps a saved unfinished game) |
-| `MainWindow` (extends JFrame) | `JTabbedPane` with Play and Statistics tabs, **Menu** button top right. Play tab: big board, status line, a **Level** box at the top of the side panel for each human player (name, "Level N", `JProgressBar`; two boxes in Two Players, D22), Game box with **Play Again**, scoreboard for the current mode, "You Win!" label hidden after 3 s by a `Timer` |
+| `MainWindow` (extends JFrame) | `JTabbedPane` with Play and Statistics tabs, **Menu** button top right. Play tab: big board, status line, a **Level** box at the top of the side panel for each human player (name, "Level N", `JProgressBar`; two boxes in Two Players, D22), Game box with **Play Again** (flashes while the game is over) and **Save Game** (D23), scoreboard for the current mode, a game-over message hidden after 3 s by a `Timer`: "You Win!" (confetti), "Draw!" (plain), "You Lose!" (rain cloud) |
 | `BoardPanel` (extends JPanel) | the 3×3 board of `JButton`s showing `cat.png` / `dog.png` from `images/` (empty = blank). Clickable on Play; `setEnabled(false)` in Review |
 | `SetupDialog` (extends JDialog) | step 1: Two Players / Vs Computer buttons. Step 2: names as editable `JComboBox`es filled from `knownNames()`, Cats/Dogs choice in Vs Computer (computer's box locks to "Computer"), the player's level, `checkNames` messages, Back / Start / Cancel |
 | `StatisticsPanel` (extends JPanel) | inner `JTabbedPane`: **Game Results** (name box + mode dropdown, filtered list, Review button) and **Player Totals** (one table per mode from `calculateTotals(mode)`) |
@@ -365,6 +369,9 @@ Kendra|Sam|Two Players|Draw|4,0,8,2,1,7,6,3,5
 ```
 Kendra|Computer|Vs Computer|4,0
 ```
+`data/saved.txt` *(D23)*: the one game paused with **Save Game** (or empty), same format as `current.txt`. It is loaded by
+replaying the moves, just like `current.txt`. Looks come from `players.txt`, and the Store is locked while a game is saved, so they can't change in between.
+
 A sample `records.txt` ships in the repo so the instructor sees history right away.
 Computer levels and totals are **not** saved: both are recalculated from `records.txt` (D15, D16), so the format is unchanged.
 Pictures: `images/cat.png`, `images/dog.png` (D18).

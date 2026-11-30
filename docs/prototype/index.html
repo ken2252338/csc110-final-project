@@ -7,16 +7,16 @@
 <style>
   [hidden] { display:none !important; }
   body { background:#a8c69f; color:#2b3a2e; font-family:Segoe UI, Arial, sans-serif; font-size:14px; margin:0; padding:24px; }
-  .window { width:680px; margin:0 auto; background:#f6f3e8; border:2px solid #3d6b45; box-shadow:0 6px 20px #0003; }
+  .window { width:680px; margin:0 auto; background:#e2d9c2; border:2px solid #3d6b45; box-shadow:0 6px 20px #0003; }
   .titlebar { background:#3d6b45; color:#f6f3e8; padding:8px 12px; font-weight:bold; font-size:16px; display:flex; justify-content:space-between; }
   /* Big title: plain bold letters, paw prints for the hyphens */
   .mainTitle { align-items:center; padding:14px 14px 10px; }
   .bigTitle { display:flex; align-items:center; font-size:44px; font-weight:bold; line-height:1; color:#f6f3e8; }
   .titlePaw { width:0.45em; height:0.45em; display:inline-block; margin:0 4px; }
   .titlePaw svg { width:100%; height:100%; display:block; }
-  .tabs { display:flex; border-bottom:2px solid #5b8c5a; padding:8px 8px 0; gap:4px; background:#e3ead8; }
-  .tab { padding:6px 16px; border:2px solid #5b8c5a; border-bottom:none; background:#d4e2c6; color:#2f4f33; cursor:pointer; }
-  .tab.active { background:#f6f3e8; font-weight:bold; position:relative; top:2px; }
+  .tabs { display:flex; border-bottom:2px solid #5b8c5a; padding:8px 8px 0; gap:4px; background:#cfd9bd; }
+  .tab { padding:6px 16px; border:2px solid #5b8c5a; border-bottom:none; background:#bccfa9; color:#2f4f33; cursor:pointer; }
+  .tab.active { background:#e2d9c2; font-weight:bold; position:relative; top:2px; }
   .page { padding:14px; min-height:420px; }
   .row { display:flex; gap:16px; }
   .board { display:grid; grid-template-columns:repeat(3,130px); gap:6px; background:#5b8c5a; padding:6px; width:max-content; }
@@ -52,15 +52,15 @@
   .closeX { cursor:pointer; padding:0 4px; }
   .closeX:hover { background:#a8432c; }
   .shopBar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 14px;
-             background:#e3ead8; border:2px solid #5b8c5a; }
+             background:#cfd9bd; border:2px solid #5b8c5a; }
   .shopLabel { font-size:24px; font-weight:bold; color:#2f4f33; }
   #storeError:empty, #storeMsg:empty { display:none; }   /* no empty gap when there's no message */
   .shopSelect { font-size:22px; font-weight:bold; padding:4px 10px; color:#2f4f33; background:#fbfaf3; border:2px solid #3d6b45; }
   .coinHead { display:inline-block; margin-top:6px; color:#a87a1f; }
   .coins { font-size:22px; font-weight:bold; color:#a87a1f; }
   .previews { display:flex; gap:8px; text-align:center; font-size:11px; margin-left:auto; }
-  /* darker blue behind avatars and hats so white, gray and black ones all stand out */
-  .preview { width:50px; height:50px; background:#6f97bd; border:2px solid #3d6b45; }
+  /* deep sage behind avatars and hats: white, gray, black and orange ones all stand out on it */
+  .preview { width:50px; height:50px; background:#5f7d68; border-radius:6px; }
   .shopPick { display:flex; }
   .shopPick input { width:130px; }
   .dropBtn { font-size:16px; padding:0 8px; cursor:pointer; color:#fff; background:#5b8c5a; border:2px solid #3d6b45; border-left:none; }
@@ -72,7 +72,7 @@
   .card { flex:1 1 0; min-width:0; padding:6px; text-align:center; background:#fbfaf3; border:2px solid #9fbf94; font-size:13px; }
   .card.owned { background:#eef4e4; border-color:#5b8c5a; }
   .card .btn { padding:5px 10px; }
-  .card .itemPic { width:76px; height:76px; margin:0 auto 4px; background:#6f97bd; border:2px solid #3d6b45; }
+  .card .itemPic { width:76px; height:76px; margin:0 auto 4px; background:#5f7d68; border-radius:8px; }
   .card .price { font-weight:bold; color:#a87a1f; margin:2px 0 4px; }
   .card .done { font-weight:bold; color:#3d6b45; font-size:12px; margin:2px 0 4px; }
   .winCoins { font-size:28px; color:#a87a1f; text-align:center; }
@@ -82,6 +82,9 @@
   legend { color:#3d6b45; font-weight:bold; }
   button.btn { padding:6px 16px; margin:4px 4px 0 0; cursor:pointer; background:#5b8c5a; color:#fff; border:none; font-weight:bold; }
   button.btn:hover { background:#3d6b45; }
+  /* Play Again pulses gold when the game is over (a Swing Timer swapping colors in Java) */
+  button.btn.flash { animation:flash 0.7s ease-in-out infinite alternate; }
+  @keyframes flash { from { background:#5b8c5a; box-shadow:0 0 0 0 #d9a441; } to { background:#d9a441; box-shadow:0 0 10px 4px #d9a441; } }
   table { border-collapse:collapse; width:100%; background:#fbfaf3; }
   th, td { border:1px solid #cfdcc4; padding:3px 6px; text-align:left; }
   th { background:#3d6b45; color:#f6f3e8; }
@@ -89,7 +92,7 @@
   tbody tr { cursor:pointer; }
   .scroll { max-height:170px; overflow-y:auto; margin-bottom:10px; }
   .overlay { position:fixed; inset:0; background:#0004; display:flex; align-items:center; justify-content:center; }
-  .dialog { background:#f6f3e8; border:2px solid #3d6b45; min-width:320px; box-shadow:0 4px 16px #0006; }
+  .dialog { background:#e2d9c2; border:2px solid #3d6b45; min-width:320px; box-shadow:0 4px 16px #0006; }
   .dialog .body { padding:14px; }
   .dialog label { display:block; margin:8px 0 2px; }
   .dialog input, .dialog select { width:220px; padding:3px; }
@@ -103,7 +106,16 @@
   .winOverlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
   .winOverlay.show { animation:winFade 3s forwards; }
   @keyframes winFade { 0% { opacity:0; transform:scale(0.8); } 15% { opacity:1; transform:scale(1); } 70% { opacity:1; } 100% { opacity:0; } }
-  .winText { font-size:64px; font-weight:bold; color:#3d6b45; text-shadow:0 0 6px #fff, 0 0 12px #fff, 0 2px 4px #0004; }
+  .popBox { position:relative; display:flex; flex-direction:column; align-items:center; }
+  .winText { font-size:64px; font-weight:bold; color:#3d6b45; text-align:center; text-shadow:0 0 6px #fff, 0 0 12px #fff, 0 2px 4px #0004; }
+  .winText.draw { color:#6b6256; }   /* neutral gray-brown */
+  .winText.lose { color:#3f5873; }   /* rainy slate blue */
+  #cloud { width:260px; height:120px; margin-bottom:-20px; z-index:1; }
+  #cloud svg { width:100%; height:100%; display:block; }
+  #rain { position:absolute; top:90px; left:50%; width:220px; height:200px; transform:translateX(-50%); overflow:hidden; }
+  .drop { position:absolute; top:-20px; width:3px; height:16px; border-radius:2px; background:#5a7fa8;
+          animation:rain 0.7s linear infinite; }
+  @keyframes rain { to { transform:translateY(230px); } }
   #confetti { position:fixed; inset:0; pointer-events:none; overflow:hidden; }
   .confetti { position:absolute; top:-16px; width:10px; height:14px; animation-name:fall; animation-timing-function:linear; animation-fill-mode:forwards; }
   @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
@@ -132,7 +144,8 @@
         <div id="levelBoxes"></div>   <!-- one Level box per human player -->
         <fieldset><legend>Game</legend>
           <div id="gameInfo"></div>
-          <button class="btn" onclick="clickPlayAgain()">Play Again</button>
+          <button class="btn" id="playAgainBtn" onclick="clickPlayAgain()">Play Again</button>
+          <button class="btn" id="saveBtn" onclick="clickSaveGame()">Save Game</button>
         </fieldset>
         <fieldset><legend>Scoreboard</legend><div id="scoreboard"></div></fieldset>
         <div class="pets"><div class="pet petCat"></div><div class="pet petDog"></div></div>
@@ -210,6 +223,10 @@
     <input type="hidden" id="setupMode">
     <!-- STEP 1: only choose the mode -->
     <div id="modeStep">
+      <div id="resumeRow" hidden>
+        <p class="note" id="resumeNote"></p>
+        <button class="btn" onclick="resumeSavedGame()">Resume saved game</button>
+      </div>
       <p>How do you want to play?</p>
       <button class="btn" onclick="chooseMode('Two Players')">Two Players</button>
       <button class="btn" onclick="chooseMode('Vs Computer')">Vs Computer</button>
@@ -249,9 +266,14 @@
 <!-- RED NOTE that fades away on its own (e.g. "can't open the Store during a game") -->
 <div class="fadeNote" id="fadeNote" hidden></div>
 
-<!-- WIN MESSAGE (with confetti) - appears, then fades away on its own -->
+<!-- GAME OVER MESSAGE - appears, then fades away on its own.
+     Win: confetti. Draw: plain. Lose (vs the computer): a rain cloud with falling rain. -->
 <div class="winOverlay" id="winDialog" hidden>
-  <div class="winText" id="winText"></div>
+  <div class="popBox">
+    <div id="cloud" hidden></div>
+    <div id="rain" hidden></div>
+    <div class="winText" id="winText"></div>
+  </div>
   <div id="confetti"></div>
 </div>
 
@@ -394,24 +416,57 @@ function computerMove() {
   checkForWinner();
 }
 
-// ---- Win pop-up with confetti ----
+// ---- Game over pop-ups: You Win (confetti), Draw (plain), You Lose (rain cloud) ----
 const CONFETTI_COLORS = ["#5b8c5a", "#d9a441", "#f28c28", "#ef476f", "#118ab2", "#a8c69f"];
 function checkForWinner() {
-  if (game.result !== "Cats win" && game.result !== "Dogs win") return;   // still playing, or a draw
+  if (game.result === "In progress") return;
+  if (game.result === "Draw") { showPopup("draw", "Draw!", ""); return; }   // both modes
   const winner = game.result === "Cats win" ? game.cats : game.dogs;
-  if (winner === "Computer") return;   // no party when the computer wins
-  showWinPopup(game.mode === "Vs Computer" ? "You Win!" : `${winner}, You Win!`, `+${COINS_PER_WIN} coins`);
+  if (winner === "Computer") { showPopup("lose", "You Lose!", ""); return; }
+  showPopup("win", game.mode === "Vs Computer" ? "You Win!" : `${winner}, You Win!`, `+${COINS_PER_WIN} coins`);
   const levelBefore = game.result === "Cats win" ? game.catsLevelAtStart : game.dogsLevelAtStart;
   if (playerLevel(winner) > levelBefore) {   // after the win message fades, the same kind of message for the new level
     setTimeout(function () {
-      showWinPopup(`${winner}, Level Up!`, `Level ${playerLevel(winner)} · +${LEVEL_UP_COINS} bonus coins`);
+      showPopup("win", `${winner}, Level Up!`, `Level ${playerLevel(winner)} · +${LEVEL_UP_COINS} bonus coins`);
     }, 3100);
   }
 }
-function showWinPopup(text, smallLine) {
-  $("winText").innerHTML = text + `<div class="winCoins">${smallLine}</div>`;
+// kind is "win", "draw" or "lose": picks the text color and the effect (confetti / nothing / rain)
+function showPopup(kind, text, smallLine) {
+  $("winText").className = "winText " + kind;
+  $("winText").innerHTML = text + (smallLine === "" ? "" : `<div class="winCoins">${smallLine}</div>`);
+  $("confetti").innerHTML = "";
+  $("cloud").hidden = kind !== "lose";
+  $("rain").hidden = kind !== "lose";
+  if (kind === "win") makeConfetti();
+  if (kind === "lose") makeRain();
+  const pop = $("winDialog");
+  pop.hidden = false;
+  pop.classList.remove("show");
+  void pop.offsetWidth;          // restarts the fade animation if it shows twice in a row
+  pop.classList.add("show");
+  clearTimeout(winTimer);
+  winTimer = setTimeout(function () { hide("winDialog"); }, 3000);   // gone after 3 seconds
+}
+const CLOUD_PIC = `<svg viewBox="0 0 260 120">
+  <ellipse cx="70" cy="78" rx="55" ry="36" fill="#7d8a96"/><ellipse cx="190" cy="78" rx="55" ry="36" fill="#7d8a96"/>
+  <ellipse cx="110" cy="52" rx="55" ry="44" fill="#8c99a5"/><ellipse cx="160" cy="46" rx="48" ry="40" fill="#97a3ae"/>
+  <rect x="45" y="70" width="170" height="44" rx="22" fill="#7d8a96"/>
+</svg>`;
+function makeRain() {
+  $("cloud").innerHTML = CLOUD_PIC;
+  const rain = $("rain");
+  rain.innerHTML = "";
+  for (let i = 0; i < 40; i++) {
+    const drop = document.createElement("div");
+    drop.className = "drop";
+    drop.style.left = Math.random() * 100 + "%";
+    drop.style.animationDelay = Math.random() * 0.7 + "s";
+    rain.appendChild(drop);
+  }
+}
+function makeConfetti() {
   const box = $("confetti");
-  box.innerHTML = "";
   for (let i = 0; i < 120; i++) {
     const piece = document.createElement("div");
     piece.className = "confetti";
@@ -421,13 +476,6 @@ function showWinPopup(text, smallLine) {
     piece.style.animationDelay = Math.random() * 0.8 + "s";
     box.appendChild(piece);
   }
-  const pop = $("winDialog");
-  pop.hidden = false;
-  pop.classList.remove("show");
-  void pop.offsetWidth;          // restarts the fade animation if you win twice in a row
-  pop.classList.add("show");
-  clearTimeout(winTimer);
-  winTimer = setTimeout(function () { hide("winDialog"); }, 3000);   // gone after 3 seconds
 }
 let winTimer = null;
 function showLevelNote() {   // e.g. "Kendra: Level 2 · Sam: Level 1" under the name boxes
@@ -462,7 +510,35 @@ function beginGame(c, d, mode) {
   drawPlay();
   if (computerSide(game) === "Cats") setTimeout(computerMove, 500);   // computer is Cats, so it moves first
 }
+// ---- Save Game / Resume (Arcade.saveGame / resumeSavedGame in Java; one saved game at a time) ----
+let savedGame = null;   // the paused game, with its players, levels at start, and their looks
+// While a game is saved and nothing else is being played, the button says "Resume Game"
+function showsResume() { return savedGame !== null && !gameInProgress(); }
+function clickSaveGame() {
+  if (showsResume()) { openSetup(); return; }   // same Menu popup that offers "Resume saved game"
+  if (!gameInProgress() || game.moves.length === 0) { showFadingNote("Make a move first, then you can save the game."); return; }
+  if (whoseTurn() === computerSide(game)) { showFadingNote("Wait for the computer's move, then save."); return; }
+  const replaced = savedGame !== null;
+  game.catLook = petCatLook;   // keep the players' avatars and hats with the saved game
+  game.dogLook = petDogLook;
+  savedGame = game;
+  game = null;
+  $("playError").textContent = "";
+  drawPlay();
+  if (replaced) showFadingNote("Game saved. It replaced your older saved game.");
+}
+function resumeSavedGame() {
+  game = savedGame;   // same players, names, moves and looks as when it was saved
+  savedGame = null;
+  petCatLook = game.catLook;
+  petDogLook = game.dogLook;
+  hide("setupDialog");
+  $("playError").textContent = "";
+  showTab("play");
+}
 function openSetup() {
+  $("resumeRow").hidden = savedGame === null;
+  if (savedGame !== null) $("resumeNote").innerHTML = `Saved game: <b>${savedGame.cats} vs ${savedGame.dogs}</b> (${savedGame.mode}, ${savedGame.moves.length} moves)`;
   const unfinished = game && game.result === "In progress" && game.moves.length > 0;
   $("setupSavedNote").hidden = !unfinished;
   if (unfinished) $("setupSavedNote").innerHTML = `You have an unfinished game: <b>${game.cats} vs ${game.dogs}</b>.<br>Click Cancel to keep playing it.`;
@@ -624,7 +700,7 @@ const SHOP_ITEMS = [
   dogItem("doberman", "Doberman", 0, {fur:"#1f1a17", ear:"#1f1a17", tan:"#b5651d", earType:"pointy", brows:true, spots:false}),
   dogItem("golden", "Golden Retriever", 10, {fur:"#d9a441", ear:"#b9822b", tan:"#f0c77a", earType:"floppy", brows:false, spots:false}),
   dogItem("dalmatian", "Dalmatian", 10, {fur:"#f7f7f2", ear:"#1f1a17", tan:"#ffffff", earType:"floppy", brows:false, spots:true}),
-  dogItem("husky", "Husky", 10, {fur:"#6b7480", ear:"#6b7480", tan:"#f4f4f4", earType:"pointy", brows:true, spots:false}),
+  dogItem("husky", "Husky", 10, {fur:"#9aa0a6", ear:"#9aa0a6", tan:"#f4f4f4", earType:"pointy", brows:true, spots:false}),
   dogItem("beagle", "Beagle", 10, {fur:"#d9a46b", ear:"#8a4b1a", tan:"#ffffff", earType:"floppy", brows:false, spots:false}),
   {id:"party", name:"Party Hat", type:"Hat", side:"Any", price:5, art: HAT_PARTY},
   {id:"tophat", name:"Top Hat", type:"Hat", side:"Any", price:5, art: HAT_TOP},
@@ -861,7 +937,14 @@ function drawBoard(el, b, line, clickable, pics) {   // pics = {Cats: picture, D
 }
 function drawPlay() {
   drawPets();
-  if (game === null) { $("status").textContent = "Click Menu to start"; drawBoard($("board"), Array(9).fill(""), null, true, {}); return; }
+  $("playAgainBtn").classList.toggle("flash", game !== null && game.result !== "In progress");   // game over: flash
+  $("saveBtn").textContent = showsResume() ? "Resume Game" : "Save Game";
+  if (game === null) {
+    $("status").textContent = savedGame === null ? "Click Menu to start" : "Game saved. Click Menu to resume it.";
+    $("gameInfo").innerHTML = ""; $("levelBoxes").innerHTML = ""; $("scoreboard").innerHTML = "";
+    drawBoard($("board"), Array(9).fill(""), null, true, {});
+    return;
+  }
   const b = boardAfter(game.moves, game.moves.length);
   drawBoard($("board"), b, winLine(b), true, gamePics());
   if (game.result === "In progress") $("status").textContent = `${whoseTurn()} turn: ${currentName()}`;
@@ -921,6 +1004,10 @@ function showFadingNote(text) {   // red note that shows for a few seconds, then
 function showTab(t) {
   if (t === "store" && gameInProgress()) {   // no shopping in the middle of a game
     showFadingNote("You can't access the Store until you finish this game.");
+    return;
+  }
+  if (t === "store" && savedGame !== null) {   // a saved game also locks the Store until it's finished
+    showFadingNote("You can't access the Store until you finish your saved game.");
     return;
   }
   const pages = {play: "pagePlay", results: "pageResults", store: "pageStore"};

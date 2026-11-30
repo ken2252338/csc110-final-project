@@ -111,3 +111,20 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** Claude asked whether Two Players should have a separate level; I chose ONE shared level per name instead of its recommended separate levels. I also added that the Level Up! message should name who leveled up, in both modes.
 - **What I learned:** A rule change (shared level) has to be written in decisions.md (D22) and the class design, not just the prototype.
 - **Next:** Click through the updated prototype, then start building the Java app with /build-feature.
+
+## 2026-11-30 — Prototype: game-over popups, Save Game, theme contrast
+- **Goal:** Make the end of a game clearer, let players pause a game, and improve contrast.
+- **What I asked for:**
+  - Play Again flashes when the game is over.
+  - No blue boxes behind Store items.
+  - Darker creams and whites with the same greens.
+  - "Draw!" and "You Lose!" (with a rain cloud) popups that fade like "You Win!".
+  - A Save Game button that later turns into Resume Game.
+  - The Husky in the Gray Tabby's light gray.
+- **How I steered / corrected Claude:**
+  - When Claude asked how resuming should work, I said a resumed game must come back with the original players, names and their data.
+  - I rejected Claude's suggestion to open the Store while a game is saved; it stays locked.
+  - After the blue boxes were removed, I said white items were now hard to see and asked for a better, non-flashy background (deep sage).
+  - I spotted that the Husky still blended in on the new background.
+- **What I learned:** A new button like Save Game changes the class design (`Arcade.savedGame`, `data/saved.txt`), not just the screen, so it goes into decisions.md (D23).
+- **Next:** Stop changing the prototype and start the Java app with `/build-feature` F1 (board & rules + tests).
