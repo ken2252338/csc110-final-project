@@ -3,12 +3,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Cats vs Dogs Tic-Tac-Toe (prototype)</title>
+<title>Tic-Tac-Toe (prototype)</title>
 <style>
   [hidden] { display:none !important; }
   body { background:#a8c69f; color:#2b3a2e; font-family:Segoe UI, Arial, sans-serif; font-size:14px; margin:0; padding:24px; }
   .window { width:680px; margin:0 auto; background:#f6f3e8; border:2px solid #3d6b45; box-shadow:0 6px 20px #0003; }
   .titlebar { background:#3d6b45; color:#f6f3e8; padding:8px 12px; font-weight:bold; font-size:16px; display:flex; justify-content:space-between; }
+  /* Big title: plain bold letters, paw prints for the hyphens */
+  .mainTitle { align-items:center; padding:14px 14px 10px; }
+  .bigTitle { display:flex; align-items:center; font-size:44px; font-weight:bold; line-height:1; color:#f6f3e8; }
+  .titlePaw { width:0.45em; height:0.45em; display:inline-block; margin:0 4px; }
+  .titlePaw svg { width:100%; height:100%; display:block; }
   .tabs { display:flex; border-bottom:2px solid #5b8c5a; padding:8px 8px 0; gap:4px; background:#e3ead8; }
   .tab { padding:6px 16px; border:2px solid #5b8c5a; border-bottom:none; background:#d4e2c6; color:#2f4f33; cursor:pointer; }
   .tab.active { background:#f6f3e8; font-weight:bold; position:relative; top:2px; }
@@ -38,6 +43,24 @@
              background:#fbfaf3; border:1px solid #9fbf94; box-shadow:0 3px 8px #0002; }
   .suggest div { padding:3px 6px; cursor:pointer; }
   .suggest div:hover { background:#d6e4d0; }
+  .closeX { cursor:pointer; padding:0 4px; }
+  .closeX:hover { background:#a8432c; }
+  .shopBar { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:10px 14px;
+             background:#e3ead8; border:2px solid #5b8c5a; }
+  .shopLabel { font-size:26px; font-weight:bold; color:#2f4f33; }
+  .shopSelect { font-size:24px; font-weight:bold; padding:4px 10px; color:#2f4f33; background:#fbfaf3; border:2px solid #3d6b45; }
+  .coins { font-size:22px; font-weight:bold; color:#a87a1f; }
+  .previews { display:flex; gap:8px; text-align:center; font-size:11px; margin-left:auto; }
+  .preview { width:56px; height:56px; background:#fbfaf3; border:2px solid #9fbf94; }
+  .preview svg, .itemPic svg { width:100%; height:100%; display:block; }
+  .shopHead { margin:12px 0 6px; padding-bottom:2px; font-size:18px; color:#3d6b45; border-bottom:2px solid #9fbf94; }
+  .cards { display:flex; gap:10px; flex-wrap:wrap; }
+  .card { width:130px; padding:8px; text-align:center; background:#fbfaf3; border:2px solid #9fbf94; }
+  .card.owned { background:#eef4e4; border-color:#5b8c5a; }
+  .card .itemPic { width:80px; height:80px; margin:0 auto 4px; }
+  .card .price { font-weight:bold; color:#a87a1f; margin:2px 0 4px; }
+  .card .done { font-weight:bold; color:#3d6b45; font-size:12px; margin:2px 0 4px; }
+  .winCoins { font-size:28px; color:#a87a1f; text-align:center; }
   .bar { height:14px; background:#e3ead8; border:1px solid #9fbf94; margin-top:6px; }
   .bar-fill { height:100%; background:#5b8c5a; }
   fieldset { border:2px solid #9fbf94; background:#fbfaf3; margin:0 0 10px; padding:4px 8px 8px; }
@@ -69,10 +92,11 @@
 </head>
 <body>
 <div class="window">
-  <div class="titlebar"><span>Cats vs Dogs Tic-Tac-Toe</span><span>_ &#9633; &#10005;</span></div>
+  <div class="titlebar mainTitle"><div class="bigTitle" id="bigTitle"></div></div>
   <div class="tabs">
     <div class="tab active" id="tabPlay" onclick="showTab('play')">Play</div>
     <div class="tab" id="tabResults" onclick="showTab('results')">Statistics</div>
+    <div class="tab" id="tabStore" onclick="showTab('store')">Store</div>
     <button class="btn" style="margin:0 0 6px auto" onclick="clickMenu()">Menu</button>
   </div>
 
@@ -133,11 +157,31 @@
     </div>
     </div>
   </div>
+
+  <!-- STORE TAB -->
+  <div class="page" id="pageStore" hidden>
+    <p class="note" id="storeEmpty">No players yet. A player shows up here after their first game.</p>
+    <div id="storeMain">
+      <div class="shopBar">
+        <label class="shopLabel" for="shopper">Who's shopping?</label>
+        <select id="shopper" class="shopSelect" onchange="changeShopper()"></select>
+        <div><div class="coins" id="shopperCoins"></div><div class="note">Win a game: +5 coins</div></div>
+        <div class="previews">
+          <div><div class="preview" id="previewCat"></div>As Cats</div>
+          <div><div class="preview" id="previewDog"></div>As Dogs</div>
+        </div>
+      </div>
+      <div class="error" id="storeError"></div><div class="saved" id="storeMsg"></div>
+      <h3 class="shopHead">Dogs</h3><div class="cards" id="cardsDogs"></div>
+      <h3 class="shopHead">Cats</h3><div class="cards" id="cardsCats"></div>
+      <h3 class="shopHead">Hats</h3><div class="cards" id="cardsHats"></div>
+    </div>
+  </div>
 </div>
 
 <!-- NEW GAME DIALOG -->
 <div class="overlay" id="setupDialog" hidden><div class="dialog">
-  <div class="titlebar"><span>New Game</span><span>&#10005;</span></div>
+  <div class="titlebar"><span>New Game</span><span class="closeX" title="Close" onclick="hide('setupDialog')">&#10005;</span></div>
   <div class="body">
     <p class="note" id="setupSavedNote" hidden></p>
     <input type="hidden" id="setupMode">
@@ -146,7 +190,8 @@
       <p>How do you want to play?</p>
       <button class="btn" onclick="chooseMode('Two Players')">Two Players</button>
       <button class="btn" onclick="chooseMode('Vs Computer')">Vs Computer</button>
-      <br><button class="btn" onclick="hide('setupDialog')">Cancel</button>
+      <br><button class="btn" onclick="hide('setupDialog'); showTab('store')">Go to Store</button>
+      <button class="btn" onclick="hide('setupDialog')">Cancel</button>
     </div>
     <!-- STEP 2: names (and side, if vs computer) -->
     <div id="nameStep" hidden>
@@ -170,7 +215,7 @@
 
 <!-- ARE YOU SURE DIALOG -->
 <div class="overlay" id="confirmDialog" hidden><div class="dialog">
-  <div class="titlebar"><span>Are you sure?</span><span>&#10005;</span></div>
+  <div class="titlebar"><span>Are you sure?</span><span class="closeX" title="Close" onclick="hide('confirmDialog')">&#10005;</span></div>
   <div class="body">
     <p>This game isn't finished. Start a new game?<br>The current game will be thrown away and <b>not</b> recorded.</p>
     <button class="btn" onclick="hide('confirmDialog'); confirmedAction()">Yes, start new game</button>
@@ -328,7 +373,7 @@ function checkForWinner() {
   showWinPopup(game.mode === "Vs Computer" ? "You Win!" : `${winner}, You Win!`);
 }
 function showWinPopup(text) {
-  $("winText").textContent = text;
+  $("winText").innerHTML = text + `<div class="winCoins">+${COINS_PER_WIN} coins</div>`;
   const box = $("confetti");
   box.innerHTML = "";
   for (let i = 0; i < 120; i++) {
@@ -365,7 +410,7 @@ function askIfUnfinished(action) {
 }
 function clickMenu() { askIfUnfinished(openSetup); }
 function clickPlayAgain() {
-  if (game === null) { $("playError").textContent = "Click Menu to start a game."; return; }
+  if (game === null) { openSetup(); return; }   // no game yet: ask what kind of game to play
   askIfUnfinished(function () { beginGame(game.cats, game.dogs, game.mode); });   // same players, same mode
 }
 function beginGame(c, d, mode) {
@@ -466,40 +511,219 @@ function totalsText(name, mode) {
   return t ? `${t.w} W / ${t.d} D / ${t.l} L` : "no games yet";
 }
 
-// ---- Pictures for the board (orange tabby cat, doberman dog) ----
-const CAT_PIC = `<svg viewBox="0 0 100 100">
-  <polygon points="18,44 26,6 48,30" fill="#f28c28"/><polygon points="82,44 74,6 52,30" fill="#f28c28"/>
-  <polygon points="25,36 29,16 40,30" fill="#f7b6b6"/><polygon points="75,36 71,16 60,30" fill="#f7b6b6"/>
-  <ellipse cx="50" cy="58" rx="34" ry="30" fill="#f28c28"/>
-  <path d="M50 30 v12 M40 32 l2 10 M60 32 l-2 10" stroke="#b5500c" stroke-width="4" stroke-linecap="round"/>
-  <path d="M17 56 h10 M18 64 h9 M83 56 h-10 M82 64 h-9" stroke="#b5500c" stroke-width="3" stroke-linecap="round"/>
-  <ellipse cx="50" cy="72" rx="15" ry="11" fill="#fde3c4"/>
-  <ellipse cx="37" cy="54" rx="6" ry="7" fill="#7cb342"/><ellipse cx="63" cy="54" rx="6" ry="7" fill="#7cb342"/>
+// ---- Avatar and hat pictures (in Java these would be PNG files in images/) ----
+function catPic(c) {   // c = the colors for one kind of cat
+  const stripes = c.stripes === "" ? "" :
+    `<path d="M50 30 v12 M40 32 l2 10 M60 32 l-2 10" stroke="${c.stripes}" stroke-width="4" stroke-linecap="round"/>
+     <path d="M17 56 h10 M18 64 h9 M83 56 h-10 M82 64 h-9" stroke="${c.stripes}" stroke-width="3" stroke-linecap="round"/>`;
+  return `<polygon points="18,44 26,6 48,30" fill="${c.ears}"/><polygon points="82,44 74,6 52,30" fill="${c.ears}"/>
+  <polygon points="25,36 29,16 40,30" fill="${c.inner}"/><polygon points="75,36 71,16 60,30" fill="${c.inner}"/>
+  <ellipse cx="50" cy="58" rx="34" ry="30" fill="${c.fur}"/>${stripes}
+  <ellipse cx="50" cy="72" rx="15" ry="11" fill="${c.muzzle}"/>
+  <ellipse cx="37" cy="54" rx="6" ry="7" fill="${c.eyes}"/><ellipse cx="63" cy="54" rx="6" ry="7" fill="${c.eyes}"/>
   <ellipse cx="37" cy="54" rx="2" ry="6" fill="#111"/><ellipse cx="63" cy="54" rx="2" ry="6" fill="#111"/>
   <polygon points="45,66 55,66 50,72" fill="#e07a8a"/>
-  <path d="M50 72 v4 M50 76 q-5 4 -9 1 M50 76 q5 4 9 1" stroke="#7a3a10" stroke-width="1.5" fill="none"/>
-  <path d="M36 72 l-22 -3 M36 75 l-22 3 M64 72 l22 -3 M64 75 l22 3" stroke="#fff" stroke-width="1.2"/>
-</svg>`;
-const DOG_PIC = `<svg viewBox="0 0 100 100">
-  <polygon points="24,46 26,2 44,32" fill="#1f1a17"/><polygon points="76,46 74,2 56,32" fill="#1f1a17"/>
-  <polygon points="29,38 29,14 39,32" fill="#8a4b1a"/><polygon points="71,38 71,14 61,32" fill="#8a4b1a"/>
-  <ellipse cx="50" cy="50" rx="27" ry="29" fill="#1f1a17"/>
-  <ellipse cx="50" cy="76" rx="16" ry="17" fill="#b5651d"/>
-  <path d="M42 60 q8 -6 16 0 l-3 14 h-10 z" fill="#1f1a17"/>
-  <circle cx="38" cy="40" r="4" fill="#b5651d"/><circle cx="62" cy="40" r="4" fill="#b5651d"/>
+  <path d="M50 72 v4 M50 76 q-5 4 -9 1 M50 76 q5 4 9 1" stroke="${c.line}" stroke-width="1.5" fill="none"/>
+  <path d="M36 72 l-22 -3 M36 75 l-22 3 M64 72 l22 -3 M64 75 l22 3" stroke="${c.whisker}" stroke-width="1.2"/>`;
+}
+function dogPic(d) {   // d = the colors and ear shape for one kind of dog
+  const pointyEars = `<polygon points="24,46 26,2 44,32" fill="${d.ear}"/><polygon points="76,46 74,2 56,32" fill="${d.ear}"/>
+    <polygon points="29,38 29,14 39,32" fill="${d.tan}"/><polygon points="71,38 71,14 61,32" fill="${d.tan}"/>`;
+  const floppyEars = `<ellipse cx="23" cy="48" rx="11" ry="22" fill="${d.ear}" transform="rotate(18 23 48)"/>
+    <ellipse cx="77" cy="48" rx="11" ry="22" fill="${d.ear}" transform="rotate(-18 77 48)"/>`;
+  const spots = d.spots ? `<circle cx="38" cy="30" r="4" fill="#1f1a17"/><circle cx="63" cy="27" r="5" fill="#1f1a17"/>
+    <circle cx="31" cy="58" r="3" fill="#1f1a17"/><circle cx="68" cy="52" r="3" fill="#1f1a17"/>` : "";
+  const brows = d.brows ? `<circle cx="38" cy="40" r="4" fill="${d.tan}"/><circle cx="62" cy="40" r="4" fill="${d.tan}"/>` : "";
+  return (d.earType === "pointy" ? pointyEars : "") +
+  `<ellipse cx="50" cy="50" rx="27" ry="29" fill="${d.fur}"/>${spots}
+  <ellipse cx="50" cy="76" rx="16" ry="17" fill="${d.tan}"/>
+  <path d="M42 60 q8 -6 16 0 l-3 14 h-10 z" fill="${d.fur}"/>${brows}
   <circle cx="39" cy="50" r="4.5" fill="#5a3210"/><circle cx="61" cy="50" r="4.5" fill="#5a3210"/>
   <circle cx="40.5" cy="48.5" r="1.5" fill="#fff"/><circle cx="62.5" cy="48.5" r="1.5" fill="#fff"/>
   <ellipse cx="50" cy="78" rx="7" ry="5" fill="#111"/>
-  <path d="M50 83 v5 M50 88 q-6 4 -10 0 M50 88 q6 4 10 0" stroke="#111" stroke-width="1.8" fill="none"/>
-</svg>`;
+  <path d="M50 83 v5 M50 88 q-6 4 -10 0 M50 88 q6 4 10 0" stroke="#111" stroke-width="1.8" fill="none"/>` +
+  (d.earType === "floppy" ? floppyEars : "");
+}
+const HAT_PARTY = `<polygon points="36,34 64,34 50,6" fill="#ef476f"/><circle cx="50" cy="20" r="2" fill="#fff"/>
+  <circle cx="45" cy="28" r="2" fill="#fff"/><circle cx="55" cy="28" r="2" fill="#fff"/><circle cx="50" cy="5" r="4" fill="#ffd166"/>`;
+const HAT_TOP = `<rect x="36" y="6" width="28" height="26" fill="#222"/><rect x="36" y="23" width="28" height="5" fill="#a8432c"/>
+  <rect x="28" y="30" width="44" height="5" rx="2" fill="#222"/>`;
+const HAT_CROWN = `<polygon points="32,34 32,14 41,24 50,8 59,24 68,14 68,34" fill="#e0b23a" stroke="#a87a1f" stroke-width="1.5"/>
+  <circle cx="50" cy="28" r="3" fill="#ef476f"/><circle cx="40" cy="29" r="2" fill="#118ab2"/><circle cx="60" cy="29" r="2" fill="#118ab2"/>`;
+const HAT_FLOWERS = `<path d="M26 34 Q50 24 74 34" stroke="#5b8c5a" stroke-width="3" fill="none"/>
+  <circle cx="30" cy="32" r="5" fill="#f7b6b6"/><circle cx="40" cy="28.5" r="5" fill="#fff"/><circle cx="50" cy="27" r="5" fill="#f7d26b"/>
+  <circle cx="60" cy="28.5" r="5" fill="#fff"/><circle cx="70" cy="32" r="5" fill="#f7b6b6"/>
+  <circle cx="30" cy="32" r="2" fill="#e0a526"/><circle cx="40" cy="28.5" r="2" fill="#e0a526"/><circle cx="50" cy="27" r="2" fill="#c97a1f"/>
+  <circle cx="60" cy="28.5" r="2" fill="#e0a526"/><circle cx="70" cy="32" r="2" fill="#e0a526"/>`;
+
+const HAT_COWBOY = `<path d="M38 31 L40 12 Q50 5 60 12 L62 31 Z" fill="#8a5a2b"/><rect x="39" y="24" width="22" height="4" fill="#5a3a1a"/>
+  <ellipse cx="50" cy="31" rx="28" ry="5" fill="#7a4e24"/>`;
+
+// ---- Store items (ShopItem in Java). Price 0 = free default that everyone owns ----
+const COINS_PER_WIN = 5;
+const SHOP_ITEMS = [
+  {id:"tabby", name:"Orange Tabby", type:"Avatar", side:"Cats", price:0,
+   art: catPic({fur:"#f28c28", ears:"#f28c28", inner:"#f7b6b6", stripes:"#b5500c", muzzle:"#fde3c4", eyes:"#7cb342", line:"#7a3a10", whisker:"#fff"})},
+  {id:"siamese", name:"Siamese", type:"Avatar", side:"Cats", price:10,
+   art: catPic({fur:"#f3e6d0", ears:"#5a3d2e", inner:"#8a6a5a", stripes:"", muzzle:"#6b4a3a", eyes:"#4aa3df", line:"#2b1d16", whisker:"#fff"})},
+  {id:"blackcat", name:"Black Cat", type:"Avatar", side:"Cats", price:10,
+   art: catPic({fur:"#2b2b2b", ears:"#2b2b2b", inner:"#c97a8a", stripes:"", muzzle:"#3d3d3d", eyes:"#f2c14e", line:"#111", whisker:"#ddd"})},
+  {id:"graytabby", name:"Gray Tabby", type:"Avatar", side:"Cats", price:10,
+   art: catPic({fur:"#9aa0a6", ears:"#9aa0a6", inner:"#f0b8c0", stripes:"#555b61", muzzle:"#e8e8e8", eyes:"#e0a526", line:"#333", whisker:"#fff"})},
+  {id:"snowcat", name:"Snow White Cat", type:"Avatar", side:"Cats", price:10,
+   art: catPic({fur:"#fdfdfb", ears:"#fdfdfb", inner:"#f7b6b6", stripes:"", muzzle:"#f1ece4", eyes:"#4aa3df", line:"#888", whisker:"#bbb"})},
+  {id:"doberman", name:"Doberman", type:"Avatar", side:"Dogs", price:0,
+   art: dogPic({fur:"#1f1a17", ear:"#1f1a17", tan:"#b5651d", earType:"pointy", brows:true, spots:false})},
+  {id:"golden", name:"Golden Retriever", type:"Avatar", side:"Dogs", price:10,
+   art: dogPic({fur:"#d9a441", ear:"#b9822b", tan:"#f0c77a", earType:"floppy", brows:false, spots:false})},
+  {id:"dalmatian", name:"Dalmatian", type:"Avatar", side:"Dogs", price:10,
+   art: dogPic({fur:"#f7f7f2", ear:"#1f1a17", tan:"#ffffff", earType:"floppy", brows:false, spots:true})},
+  {id:"husky", name:"Husky", type:"Avatar", side:"Dogs", price:10,
+   art: dogPic({fur:"#6b7480", ear:"#6b7480", tan:"#f4f4f4", earType:"pointy", brows:true, spots:false})},
+  {id:"beagle", name:"Beagle", type:"Avatar", side:"Dogs", price:10,
+   art: dogPic({fur:"#d9a46b", ear:"#8a4b1a", tan:"#ffffff", earType:"floppy", brows:false, spots:false})},
+  {id:"party", name:"Party Hat", type:"Hat", side:"Any", price:5, art: HAT_PARTY},
+  {id:"tophat", name:"Top Hat", type:"Hat", side:"Any", price:5, art: HAT_TOP},
+  {id:"crown", name:"Crown", type:"Hat", side:"Any", price:5, art: HAT_CROWN},
+  {id:"flowers", name:"Flower Crown", type:"Hat", side:"Any", price:5, art: HAT_FLOWERS},
+  {id:"cowboy", name:"Cowboy Hat", type:"Hat", side:"Any", price:5, art: HAT_COWBOY}
+];
+function itemById(id) { for (const item of SHOP_ITEMS) if (item.id === id) return item; return null; }
+
+// ---- Player profiles (PlayerProfile in Java; saved one per line in data/players.txt) ----
+// A profile stores only what the player BOUGHT and is WEARING. Coins are calculated, never stored.
+let profiles = [];
+function findProfile(name) {   // find-or-create, ignoring capitals, so one name = one profile
+  for (const p of profiles) if (same(p.name, name)) return p;
+  const p = {name: name.trim(), owned: [], catAvatar: "tabby", dogAvatar: "doberman", hat: ""};
+  profiles.push(p);
+  return p;
+}
+function owns(p, id) { return itemById(id).price === 0 || p.owned.includes(id); }
+function coinsEarned(name) {   // 5 per win, any mode, any side. Each game is recorded once, so it pays once
+  let wins = 0;
+  for (const r of records)
+    if ((same(r.cats, name) && r.result === "Cats win") || (same(r.dogs, name) && r.result === "Dogs win")) wins++;
+  return wins * COINS_PER_WIN;
+}
+function coinsOf(name) {   // earned minus the price of everything this player bought
+  let spent = 0;
+  for (const id of findProfile(name).owned) spent += itemById(id).price;
+  return coinsEarned(name) - spent;
+}
+
+// ---- Store rules (Arcade.buy / wear / takeOff in Java). Each only touches the named player's profile ----
+function buy(name, id) {
+  const item = itemById(id);
+  if (item === null) return "That item doesn't exist.";
+  if (same(name, "Computer")) return "The computer can't shop.";
+  const p = findProfile(name);
+  if (owns(p, id)) return `${p.name} already owns the ${item.name}.`;
+  const coins = coinsOf(name);
+  if (coins < item.price) return `Not enough coins. The ${item.name} costs ${item.price}; ${p.name} has ${coins}.`;
+  p.owned.push(id);
+  return "";
+}
+function isWearing(p, item) {
+  if (item.type === "Hat") return p.hat === item.id;
+  if (item.side === "Cats") return p.catAvatar === item.id;
+  return p.dogAvatar === item.id;
+}
+function wear(name, id) {
+  const p = findProfile(name), item = itemById(id);
+  if (!owns(p, id)) return `${p.name} doesn't own the ${item.name} yet.`;
+  if (item.type === "Hat") p.hat = id;
+  else if (item.side === "Cats") p.catAvatar = id;
+  else p.dogAvatar = id;
+  return "";
+}
+function takeOff(name, id) {   // hats come off; avatars go back to the free default
+  const p = findProfile(name), item = itemById(id);
+  if (item.type === "Hat" && p.hat === id) p.hat = "";
+  else if (item.side === "Cats" && p.catAvatar === id) p.catAvatar = "tabby";
+  else if (item.side === "Dogs" && p.dogAvatar === id) p.dogAvatar = "doberman";
+}
+
+// ---- Pictures on the board: each player's avatar for their side, with their hat on top ----
+function avatarSvg(avatarId, hatId) {
+  const face = itemById(avatarId).art;
+  if (hatId === "") return `<svg viewBox="0 0 100 100">${face}</svg>`;
+  return `<svg viewBox="0 0 100 100"><g transform="translate(10,18) scale(0.8)">${face}</g>${itemById(hatId).art}</svg>`;
+}
+function picFor(name, side) {
+  if (same(name, "Computer")) return avatarSvg(side === "Cats" ? "tabby" : "doberman", "");
+  const p = findProfile(name);
+  return avatarSvg(side === "Cats" ? p.catAvatar : p.dogAvatar, p.hat);
+}
+function boardPics(catsName, dogsName) { return {Cats: picFor(catsName, "Cats"), Dogs: picFor(dogsName, "Dogs")}; }
+
+// ---- Store screen ----
+function shopperNames() {   // the current game's humans first, then every other saved player
+  const names = [];
+  if (game !== null) for (const n of [game.cats, game.dogs]) if (!same(n, "Computer")) names.push(n);
+  for (const n of knownNames()) {
+    let already = false;
+    for (const m of names) if (same(m, n)) already = true;
+    if (!already) names.push(n);
+  }
+  return names;
+}
+function drawStore() {
+  const names = shopperNames();
+  $("storeEmpty").hidden = names.length > 0;
+  $("storeMain").hidden = names.length === 0;
+  if (names.length === 0) return;
+  const before = $("shopper").value;
+  $("shopper").innerHTML = names.map(n => `<option>${n}</option>`).join("");
+  if (names.includes(before)) $("shopper").value = before;
+  const name = $("shopper").value, p = findProfile(name);
+  $("shopperCoins").textContent = coinsOf(name) + " coins";
+  $("previewCat").innerHTML = avatarSvg(p.catAvatar, p.hat);
+  $("previewDog").innerHTML = avatarSvg(p.dogAvatar, p.hat);
+  $("cardsDogs").innerHTML = storeCards(p, "Avatar", "Dogs");
+  $("cardsCats").innerHTML = storeCards(p, "Avatar", "Cats");
+  $("cardsHats").innerHTML = storeCards(p, "Hat", "Any");
+}
+function storeCards(p, type, side) {   // one card for each item in this section
+  let html = "";
+  for (const item of SHOP_ITEMS) if (item.type === type && item.side === side) html += storeCard(p, item);
+  return html;
+}
+function storeCard(p, item) {
+  const pic = item.type === "Hat" ? `<svg viewBox="20 0 60 38">${item.art}</svg>` : `<svg viewBox="0 0 100 100">${item.art}</svg>`;
+  let bottom;
+  if (!owns(p, item.id)) {   // not owned: show the price and a Buy button
+    bottom = `<div class="price">${item.price} coins</div><button class="btn" onclick="clickStore('buy','${item.id}')">Buy</button>`;
+  } else {                   // owned: no price, no Buy button
+    bottom = `<div class="done">${item.price === 0 ? "Free (included)" : "Already Purchased"}</div>`;
+    if (!isWearing(p, item)) bottom += `<button class="btn" onclick="clickStore('wear','${item.id}')">Wear</button>`;
+    else if (item.price === 0) bottom += `<div class="done">Wearing ✓</div>`;   // the free default can't be taken off
+    else bottom += `<div class="done">Wearing ✓</div><button class="btn" onclick="clickStore('off','${item.id}')">Take off</button>`;
+  }
+  const ownedClass = owns(p, item.id) ? " owned" : "";
+  return `<div class="card${ownedClass}"><div class="itemPic">${pic}</div><b>${item.name}</b>${bottom}</div>`;
+}
+function clickStore(action, id) {
+  const name = $("shopper").value, item = itemById(id);
+  let msg = "";
+  if (action === "buy") msg = buy(name, id);
+  else if (action === "wear") msg = wear(name, id);
+  else takeOff(name, id);
+  $("storeError").textContent = msg;
+  if (msg !== "") $("storeMsg").textContent = "";
+  else if (action === "buy") $("storeMsg").textContent = `Bought the ${item.name}!`;
+  else $("storeMsg").textContent = "";
+  drawStore();
+}
+function changeShopper() { $("storeError").textContent = ""; $("storeMsg").textContent = ""; drawStore(); }
 
 // ---- Drawing ----
-function drawBoard(el, b, line, clickable) {
+function drawBoard(el, b, line, clickable, pics) {   // pics = {Cats: picture, Dogs: picture}
   el.innerHTML = "";
   for (let i=0;i<9;i++) {
     const s = document.createElement("button");
     s.className = "sq " + b[i] + (line && line.includes(i) ? " win" : "");
-    s.innerHTML = b[i] === "" ? "" : (b[i] === "Cats" ? CAT_PIC : DOG_PIC);
+    s.innerHTML = b[i] === "" ? "" : pics[b[i]];
     s.title = b[i];   // hover text says "Cats" or "Dogs"
     if (clickable) s.onclick = () => clickSquare(i);
     else s.disabled = true;   // review board: look, don't touch
@@ -507,9 +731,9 @@ function drawBoard(el, b, line, clickable) {
   }
 }
 function drawPlay() {
-  if (game === null) { $("status").textContent = "Click Menu to start"; drawBoard($("board"), Array(9).fill(""), null, true); return; }
+  if (game === null) { $("status").textContent = "Click Menu to start"; drawBoard($("board"), Array(9).fill(""), null, true, {}); return; }
   const b = boardAfter(game.moves, game.moves.length);
-  drawBoard($("board"), b, winLine(b), true);
+  drawBoard($("board"), b, winLine(b), true, boardPics(game.cats, game.dogs));
   if (game.result === "In progress") $("status").textContent = `${whoseTurn()}' turn: ${currentName()}`;
   else if (game.result === "Draw") $("status").textContent = "It's a draw!";
   else $("status").textContent = `${game.result}! ` + (game.result === "Cats win" ? game.cats : game.dogs) + " wins.";
@@ -547,10 +771,14 @@ function showSubTab(t) {
 function loadSamples() { records = records.concat(SAMPLE_RECORDS); selected = -1; drawResults(); }
 function clearFilter() { $("filterName").value = ""; $("filterMode").value = "All"; drawResults(); }
 function showTab(t) {
-  $("pagePlay").hidden = t !== "play"; $("pageResults").hidden = t !== "results";
-  $("tabPlay").className = "tab" + (t==="play"?" active":""); $("tabResults").className = "tab" + (t==="results"?" active":"");
-  $("resultsError").textContent = "";
-  if (t === "results") drawResults(); else drawPlay();
+  const pages = {play: "pagePlay", results: "pageResults", store: "pageStore"};
+  const tabs = {play: "tabPlay", results: "tabResults", store: "tabStore"};
+  for (const k in pages) {
+    $(pages[k]).hidden = k !== t;
+    $(tabs[k]).className = "tab" + (k === t ? " active" : "");
+  }
+  $("resultsError").textContent = ""; $("storeError").textContent = ""; $("storeMsg").textContent = "";
+  if (t === "results") drawResults(); else if (t === "store") drawStore(); else drawPlay();
 }
 
 // ---- Review (GameRecord.boardAfter) ----
@@ -566,12 +794,23 @@ function openReview() {
 function reviewStepBy(d) { reviewN = Math.max(0, Math.min(reviewRec.moves.length, reviewN + d)); drawReview(); }
 function drawReview() {
   const b = boardAfter(reviewRec.moves, reviewN);
-  drawBoard($("reviewBoard"), b, reviewN === reviewRec.moves.length ? winLine(b) : null, false);
+  drawBoard($("reviewBoard"), b, reviewN === reviewRec.moves.length ? winLine(b) : null, false, boardPics(reviewRec.cats, reviewRec.dogs));
   $("reviewStep").textContent = `Move ${reviewN} of ${reviewRec.moves.length}`;
   const items = $("reviewMoves").children;
   for (let i=0;i<items.length;i++) items[i].className = i === reviewN-1 ? "now" : "";
 }
 
+// ---- Title: "Tic-Tac-Toe" with paw prints for the hyphens ----
+const PAW_PIC = `<svg viewBox="0 0 100 100" fill="#f6f3e8">
+  <ellipse cx="50" cy="66" rx="24" ry="20"/><ellipse cx="22" cy="40" rx="10" ry="13"/>
+  <ellipse cx="40" cy="22" rx="10" ry="13"/><ellipse cx="60" cy="22" rx="10" ry="13"/><ellipse cx="78" cy="40" rx="10" ry="13"/>
+</svg>`;
+function drawTitle() {
+  const paw = `<span class="titlePaw">${PAW_PIC}</span>`;
+  $("bigTitle").innerHTML = "Tic" + paw + "Tac" + paw + "Toe";
+}
+
+drawTitle();
 drawPlay();
 openSetup();   // on startup, only the New Game dialog pops up
 </script>

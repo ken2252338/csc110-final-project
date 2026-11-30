@@ -68,3 +68,22 @@ You'll use these in your write-up and slides. Template:
   - I turned the "4/13" fraction into a progress bar in its own box.
 - **What I learned:** The level and totals can be *calculated* from the saved games instead of being saved, so the file format didn't change. Some things that are easy in a web page (confetti, fading, suggestions while typing) are hard in Swing, so they're Should or Could items. Ready-made Swing parts like `JProgressBar` and `JTabbedPane` make other features easy.
 - **Next:** Retake the prototype screenshots, then `/build-feature` F1 (board & rules + tests).
+
+## 2026-11-30 — Title, coins and Store (prototype)
+- **Goal:** Finish the title, then design and try out a coin and avatar store in the prototype.
+- **What I asked for:**
+  - A big "Tic-Tac-Toe" title made of animals.
+  - Coins for wins, and a store for cat/dog avatars and hats, with each player's coins and items kept separate. I wrote a detailed spec for this.
+  - A big "Who's shopping?" bar and Dogs / Cats / Hats sections, with "Already Purchased" on owned items.
+  - Working ✕ buttons on the pop-ups, and the store open without playing a game.
+  - Play Again opens the mode choice when no game exists.
+  - The fake window buttons removed.
+  - 5 cats, 5 dogs and 5 hats.
+  - New screenshots, and moving the deliverable tag to this version.
+- **How I steered / corrected Claude:**
+  - I rejected two title designs: letters with ears ("weird"), then furry letters. I kept only the paw-print hyphens, which I liked.
+  - Claude pointed out that my store spec described saved player profiles that didn't exist yet, since totals are calculated from game records. I agreed to calculate coins the same way: 5 × wins minus purchases.
+  - I changed the store layout from Claude's side box and table to three stacked sections.
+  - I widened who can shop from "only the current game's players" to every saved player, knowing it works on trust with no passwords.
+- **What I learned:** Keeping coins as earned minus spent, instead of a stored number, means a win can't pay twice and a player's coins can't drift. Each store rule takes the player's name, so one player's purchase can't touch another player's coins.
+- **Next:** `/build-feature` F1 (board & rules + tests).

@@ -215,6 +215,39 @@ so it can't drift or double-count.
 
 **CSC110 concepts shown:** counters, `static final` array constant, `if/else if`, array indexing.
 
+### `ShopItem` — model *(Could feature F16, D21)*
+**Responsibility:** One thing for sale in the store. Never changes. The catalog is a fixed `ArrayList<ShopItem>` made in `Arcade`'s constructor.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| id | String | e.g. `"siamese"`, `"tophat"` (what gets saved) |
+| name | String | e.g. `"Siamese"` |
+| type | String | `ShopItem.AVATAR` or `ShopItem.HAT` |
+| side | String | `Game.CATS` / `Game.DOGS` for avatars, `"Any"` for hats |
+| price | int | 0 = free default everyone owns; avatars 10, hats 5 |
+| imageFile | String | e.g. `"images/siamese.png"` |
+
+**CSC110 concepts shown:** class with private fields, constructor, getters, `static final` constants.
+
+### `PlayerProfile` — model *(Could feature F16, D21)*
+**Responsibility:** What one player has bought and is wearing. One per name (ignoring capitals). Does **not** store coins.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| name | String | first spelling seen |
+| ownedItemIds | ArrayList&lt;String&gt; | ids of items bought (free defaults not listed) |
+| catAvatarId, dogAvatarId | String | worn when playing Cats / Dogs (defaults `"tabby"`, `"doberman"`) |
+| hatId | String | `""` = no hat |
+
+| Method | Purpose |
+|---|---|
+| `PlayerProfile(String name)` | nothing bought, default avatars, no hat |
+| `owns(ShopItem item)` | price 0, or its id is in `ownedItemIds` |
+| `addItem(String id)`, `wear(ShopItem item)`, `takeOff(ShopItem item)` | change only this profile (`Arcade` checks the rules first) |
+| getters | |
+
+**CSC110 concepts shown:** `ArrayList<String>`, `contains`, `if/else` on the item type.
+
 ### `ComputerPlayer` — model
 **Responsibility:** Chooses the computer's move. At level 1 it's a random empty square; each higher level makes a smart move more often (D15).
 
@@ -257,6 +290,10 @@ starting/restarting, the computer's reply, adding each finished game to the hist
 | `filterRecords(String name, String mode)` | new list of records where `record.matches(name, mode)` |
 | `calculateTotals(String mode)` | loop over records **of that mode only** (D16), for both players: find or create their `PlayerTotals`, `addResult` |
 | `calculateLevel(String name)` | new `PlayerLevel`; loop over records in order, for each Vs Computer record that `hasPlayer(name)`: `addResult(record.getResultFor(name))` |
+| `findProfile(String name)` | find-or-create the `PlayerProfile` for that name (ignoring capitals), never for "Computer" (D21) |
+| `getCoins(String name)` | `5 × wins` (from records, any mode) − prices of that profile's items |
+| `buy(String name, String itemId)` | `""` or an error: no such item, the computer, already owned, not enough coins. Then adds the item to **that** profile only |
+| `wear(String name, String itemId)` / `takeOff(...)` | `""` or "doesn't own it yet". Taking off an avatar goes back to the free default |
 | `knownNames()` | every player name in the records once (first spelling, ignoring capitals), not "Computer". For the name suggestions (D19) |
 | `private findTotals(ArrayList<PlayerTotals> list, String name)` | the matching entry (ignoring capitals) or `null` |
 | `getCurrentGame()`, `getRecords()` | getters |
@@ -330,3 +367,9 @@ Kendra|Computer|Vs Computer|4,0
 A sample `records.txt` ships in the repo so the instructor sees history right away.
 Computer levels and totals are **not** saved: both are recalculated from `records.txt` (D15, D16), so the format is unchanged.
 Pictures: `images/cat.png`, `images/dog.png` (D18).
+
+`data/players.txt` *(Could F16, D21)*: one profile per line, `name|ownedItemIds|catAvatarId|dogAvatarId|hatId`. Coins are not saved (calculated). A player with no line gets the defaults, so older saves load fine.
+```
+Kendra|siamese,tophat|siamese|doberman|tophat
+Sam||tabby|doberman|
+```

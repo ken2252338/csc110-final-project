@@ -30,7 +30,7 @@ Errors show as a **red line**: under the board on the Play tab, inside the New G
 |---|---|
 | Click a square that's taken | That square is taken. Pick an empty square. |
 | Click a square after the game ended | The game is over. Click Play Again, or Menu to change players. |
-| Click the board (or Play Again) before any game | Click Menu to start a game. |
+| Click the board before any game | Click Menu to start a game. (Play Again before any game opens the New Game dialog instead.) |
 | A name box is blank | Both players need a name. |
 | A name contains `\|` | Names can't contain the \| character. |
 | A human is named "Computer" (any capitals) | "Computer" is the computer player's name. Please pick a different name. |
@@ -40,9 +40,10 @@ Errors show as a **red line**: under the board on the Play tab, inside the New G
 | No games yet | No games played yet. Finish a game and it shows up here. |
 
 ## Screenshots
-Taken before the Nov 30 changes below; retake before submitting.
+Retaken Nov 30 after all changes below (sample games loaded; Kendra bought the Siamese and the Top Hat).
 ![Play tab](images/prototype-play.png)
-![Results tab](images/prototype-results.png)
+![Statistics tab](images/prototype-results.png)
+![Store tab](images/prototype-store.png)
 
 ## What I found clicking through
 - **"The popups showed up all at once."** All three dialogs appeared on top of each other when the prototype opened. That was a bug in the prototype. Now only the New Game dialog pops up when the app opens. Design change: `MainWindow` opens the New Game dialog on start, and Cancel keeps a saved unfinished game.
@@ -58,3 +59,8 @@ Taken before the Nov 30 changes below; retake before submitting.
 - **"You Win!" with confetti, fading by itself** instead of an OK box. → **D20**, F15 (confetti/fade are Could).
 - **Suggest saved names while typing**, ignoring capitals. → **D19**, F14, `Arcade.knownNames`.
 - **Review: no ✕, board not clickable**, and **Results → Statistics with Game Results / Player Totals tabs**. → **D17**, F7–F9.
+
+### Third round (Nov 30): title and Store
+- **Title is just "Tic-Tac-Toe", big, with paw prints for the hyphens.** I tried letters with ears and furry letters and didn't like either.
+- **Coins and a Store tab** (+5 coins per win; 5 cat avatars, 5 dog avatars at 10 coins, 5 hats at 5 coins; Buy / Wear / Take off; hats show on the avatars on the board). Big "Who's shopping?" dropdown, then Dogs / Cats / Hats sections; owned items say "Already Purchased" and can't be bought again. Any saved player can shop, even with no game started ("Go to Store" in the New Game dialog). → **D21**, F16 (Could).
+- **The ✕ on pop-ups works**, the fake window buttons are gone, and **Play Again with no game** opens the New Game dialog.

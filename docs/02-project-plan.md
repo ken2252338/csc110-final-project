@@ -57,6 +57,7 @@
 ### Could (stretch)
 - [ ] Confetti and fade-out on the win message (D20)
 - [ ] Play Again swaps sides
+- [ ] F16 Coins (+5 per win) and Store: buy / wear / take off cat & dog avatars (10) and hats (5), hats drawn on avatars, saved in `data/players.txt` (D21)
 
 ## Build order
 <!-- Models + rules first, then UI wiring, then save/load, then polish. -->
