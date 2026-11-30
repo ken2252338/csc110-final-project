@@ -36,7 +36,7 @@ _Avoid_: score, stats, standings.
 **Statistics**: The tab holding Game Results (the list of game records) and Player Totals. "Statistics" is only the tab's name; the numbers themselves are "totals".
 _Avoid_: results tab, stats page.
 
-**Computer level**: How hard the computer plays against one player, 1 (random) to 5 (always smart). Calculated from that player's Vs Computer records.
+**Level**: A player's level, 1 to 5, calculated from all their games in both modes (D22). It also sets how hard the computer plays against them: 1 = random, 5 = always smart.
 _Avoid_: difficulty, rank.
 
 **Level progress**: Wins minus losses against the computer since the player's last level-up (never below 0). Shown as a progress bar.

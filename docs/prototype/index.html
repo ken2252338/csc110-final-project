@@ -34,6 +34,8 @@
   .saved { color:#5b8c5a; font-size:12px; min-height:16px; }
   .side { flex:0 0 170px; font-size:12px; display:flex; flex-direction:column; }
   .pets { margin-top:auto; display:flex; justify-content:flex-end; align-items:flex-end; gap:2px; }
+  #pageResults { display:flex; flex-direction:column; }   /* lets the pets sit at the bottom of Statistics */
+  .levelName { font-weight:bold; }
   .pet { width:82px; height:111px; }
   .pet svg { width:100%; height:100%; display:block; }
   .bounce { height:56px; width:160px; margin-left:18px; overflow:visible; }
@@ -57,13 +59,20 @@
   .coinHead { display:inline-block; margin-top:6px; color:#a87a1f; }
   .coins { font-size:22px; font-weight:bold; color:#a87a1f; }
   .previews { display:flex; gap:8px; text-align:center; font-size:11px; margin-left:auto; }
-  .preview { width:50px; height:50px; background:#fbfaf3; border:2px solid #9fbf94; }
+  /* darker blue behind avatars and hats so white, gray and black ones all stand out */
+  .preview { width:50px; height:50px; background:#6f97bd; border:2px solid #3d6b45; }
+  .shopPick { display:flex; }
+  .shopPick input { width:130px; }
+  .dropBtn { font-size:16px; padding:0 8px; cursor:pointer; color:#fff; background:#5b8c5a; border:2px solid #3d6b45; border-left:none; }
+  .dropBtn:hover { background:#3d6b45; }
+  .shopList { width:100%; max-height:200px; font-size:16px; }
   .preview svg, .itemPic svg { width:100%; height:100%; display:block; }
   .shopHead { margin:12px 0 6px; padding-bottom:2px; font-size:18px; color:#3d6b45; border-bottom:2px solid #9fbf94; }
-  .cards { display:flex; gap:10px; flex-wrap:wrap; }
-  .card { width:130px; padding:8px; text-align:center; background:#fbfaf3; border:2px solid #9fbf94; }
+  .cards { display:flex; gap:8px; flex-wrap:nowrap; }   /* all 5 items of a section on one row */
+  .card { flex:1 1 0; min-width:0; padding:6px; text-align:center; background:#fbfaf3; border:2px solid #9fbf94; font-size:13px; }
   .card.owned { background:#eef4e4; border-color:#5b8c5a; }
-  .card .itemPic { width:80px; height:80px; margin:0 auto 4px; }
+  .card .btn { padding:5px 10px; }
+  .card .itemPic { width:76px; height:76px; margin:0 auto 4px; background:#6f97bd; border:2px solid #3d6b45; }
   .card .price { font-weight:bold; color:#a87a1f; margin:2px 0 4px; }
   .card .done { font-weight:bold; color:#3d6b45; font-size:12px; margin:2px 0 4px; }
   .winCoins { font-size:28px; color:#a87a1f; text-align:center; }
@@ -120,16 +129,13 @@
         <div class="saved" id="saved"></div>
       </div>
       <div class="side">
+        <div id="levelBoxes"></div>   <!-- one Level box per human player -->
         <fieldset><legend>Game</legend>
           <div id="gameInfo"></div>
           <button class="btn" onclick="clickPlayAgain()">Play Again</button>
         </fieldset>
-        <fieldset id="levelBox" hidden><legend>Computer Level</legend>
-          <div id="levelLabel"></div>
-          <div class="bar" id="levelBar"><div class="bar-fill" id="levelFill"></div></div>
-        </fieldset>
         <fieldset><legend>Scoreboard</legend><div id="scoreboard"></div></fieldset>
-        <div class="pets"><div class="pet" id="petCat"></div><div class="pet" id="petDog"></div></div>
+        <div class="pets"><div class="pet petCat"></div><div class="pet petDog"></div></div>
       </div>
     </div>
   </div>
@@ -167,6 +173,7 @@
           <tbody id="totalsVs"></tbody></table></div>
     </div>
     </div>
+    <div class="pets"><div class="pet petCat"></div><div class="pet petDog"></div></div>
   </div>
 
   <!-- STORE TAB -->
@@ -174,7 +181,13 @@
     <div id="storeMain">
       <div class="shopBar">
         <label class="shopLabel" for="shopper">Who's shopping?</label>
-        <select id="shopper" class="shopSelect" onchange="changeShopper()"></select>
+        <!-- type a name, or click ▼ to pick one (an editable JComboBox in Swing) -->
+        <div class="ac shopPick">
+          <input id="shopper" class="shopSelect" autocomplete="off" onfocus="this.select()" oninput="showShopList(this.value)"
+                 onkeydown="if (event.key === 'Enter') this.blur()" onblur="shopperDone()">
+          <button class="dropBtn" title="Pick a player" onmousedown="clickDropDown(event)">&#9660;</button>
+          <div class="suggest shopList" id="shopList" hidden></div>
+        </div>
         <div><div class="coins" id="shopperCoins"></div><div class="note" id="coinNote">Win a game: +5 coins</div></div>
         <div class="previews">
           <div><div class="preview" id="previewCat"></div>As Cats</div>
@@ -312,16 +325,17 @@ function clickSquare(sq) {
   }
   drawPlay();
 }
-// ---- Computer difficulty (Arcade.computerLevel / ComputerPlayer.chooseMove in Java) ----
+// ---- Player level (Arcade.calculateLevel / ComputerPlayer.chooseMove in Java) ----
 const MAX_LEVEL = 5;
 const WINS_NEEDED = [0, 10, 10, 10, 10];   // WINS_NEEDED[level] = net wins to go from that level to the next
 function humanName(g) { return g.cats === "Computer" ? g.dogs : g.cats; }
-// Replays this player's games vs the computer in order. Win +1, loss -1 (not below 0), draw 0.
+// Replays ALL of this player's games (both modes) in order. Win +1, loss -1 (not below 0), draw 0.
 // Reaching WINS_NEEDED moves up a level and progress starts again at 0. Levels never go down.
+// The same level also sets how smart the computer plays against this player.
 function levelInfo(name) {
   let level = 1, progress = 0;
   for (const r of records) {
-    if (r.mode !== "Vs Computer" || !(same(r.cats, name) || same(r.dogs, name))) continue;
+    if (!(same(r.cats, name) || same(r.dogs, name))) continue;
     if (r.result === "Draw" || level === MAX_LEVEL) continue;
     const side = same(r.cats, name) ? "Cats" : "Dogs";
     if (r.result === side + " win") progress++;
@@ -330,21 +344,24 @@ function levelInfo(name) {
   }
   return {level: level, progress: progress};
 }
-function computerLevel(name) { return levelInfo(name).level; }
+function playerLevel(name) { return levelInfo(name).level; }
 function levelText(name) {
-  const info = levelInfo(name);
-  if (info.level === MAX_LEVEL) return `Level ${MAX_LEVEL} of ${MAX_LEVEL} (max)`;
-  return `Level ${info.level} of ${MAX_LEVEL}`;
+  const level = playerLevel(name);
+  if (level === MAX_LEVEL) return `Level ${level} (max)`;
+  return `Level ${level}`;
 }
-function drawLevelBox() {
-  $("levelBox").hidden = game.mode !== "Vs Computer";
-  if (game.mode !== "Vs Computer") return;
-  const name = humanName(game), info = levelInfo(name);
+function levelBoxHtml(name) {   // one "Level" box: the player's name, their level, and the progress bar
+  const info = levelInfo(name);
   let percent = 100;   // a full bar at max level
   if (info.level < MAX_LEVEL) percent = info.progress * 100 / WINS_NEEDED[info.level];
-  $("levelLabel").textContent = levelText(name);
-  $("levelFill").style.width = percent + "%";
-  $("levelBar").title = info.level < MAX_LEVEL ? `Progress to level ${info.level + 1}` : "Max level";
+  const tip = info.level < MAX_LEVEL ? `Progress to level ${info.level + 1}` : "Max level";
+  return `<fieldset><legend>Level</legend><span class="levelName">${name}</span>: ${levelText(name)}
+    <div class="bar" title="${tip}"><div class="bar-fill" style="width:${percent}%"></div></div></fieldset>`;
+}
+function drawLevelBoxes() {   // Vs Computer: one box (the human). Two Players: one box per player
+  let html = "";
+  for (const n of [game.cats, game.dogs]) if (!same(n, "Computer")) html += levelBoxHtml(n);
+  $("levelBoxes").innerHTML = html;
 }
 function findLineMove(b, side) {   // a square that completes 3 in a row for side, or -1
   for (const l of LINES) {
@@ -370,7 +387,7 @@ function smartMove(b, me) {
 }
 function computerMove() {
   const b = boardAfter(game.moves, game.moves.length);
-  const level = computerLevel(humanName(game));
+  const level = playerLevel(humanName(game));
   const playSmart = Math.random() < (level - 1) / (MAX_LEVEL - 1);   // level 1 = never smart, 5 = always
   tryMove(playSmart ? smartMove(b, computerSide(game)) : randomMove(b));
   drawPlay();
@@ -384,10 +401,10 @@ function checkForWinner() {
   const winner = game.result === "Cats win" ? game.cats : game.dogs;
   if (winner === "Computer") return;   // no party when the computer wins
   showWinPopup(game.mode === "Vs Computer" ? "You Win!" : `${winner}, You Win!`, `+${COINS_PER_WIN} coins`);
-  const leveledUp = game.mode === "Vs Computer" && computerLevel(winner) > game.levelAtStart;
-  if (leveledUp) {   // after the win message fades, the same kind of message for the new level
+  const levelBefore = game.result === "Cats win" ? game.catsLevelAtStart : game.dogsLevelAtStart;
+  if (playerLevel(winner) > levelBefore) {   // after the win message fades, the same kind of message for the new level
     setTimeout(function () {
-      showWinPopup("Level Up!", `Level ${computerLevel(winner)} · +${LEVEL_UP_COINS} bonus coins`);
+      showWinPopup(`${winner}, Level Up!`, `Level ${playerLevel(winner)} · +${LEVEL_UP_COINS} bonus coins`);
     }, 3100);
   }
 }
@@ -413,10 +430,13 @@ function showWinPopup(text, smallLine) {
   winTimer = setTimeout(function () { hide("winDialog"); }, 3000);   // gone after 3 seconds
 }
 let winTimer = null;
-function showLevelNote() {
-  const vs = $("setupMode").value === "Vs Computer";
-  const name = $("setup" + $("setupSide").value).value.trim();
-  $("levelNote").textContent = vs && name !== "" ? `Computer for ${name}: ${levelText(name)}` : "";
+function showLevelNote() {   // e.g. "Kendra: Level 2 · Sam: Level 1" under the name boxes
+  const parts = [];
+  for (const box of [$("setupCats"), $("setupDogs")]) {
+    const name = box.value.trim();
+    if (name !== "" && !same(name, "Computer")) parts.push(`${name}: ${levelText(name)}`);
+  }
+  $("levelNote").textContent = parts.join(" · ");
 }
 
 // ---- Menu / Play Again (Arcade.checkNames / startNewGame) ----
@@ -436,7 +456,8 @@ function beginGame(c, d, mode) {
   game = makeGame(c, d, mode);
   petCatLook = lookFor(c, "Cats");
   petDogLook = lookFor(d, "Dogs");
-  game.levelAtStart = mode === "Vs Computer" ? computerLevel(humanName(game)) : 0;   // to spot a level-up
+  game.catsLevelAtStart = playerLevel(c);   // to spot a level-up when the game ends
+  game.dogsLevelAtStart = playerLevel(d);
   $("playError").textContent = "";
   drawPlay();
   if (computerSide(game) === "Cats") setTimeout(computerMove, 500);   // computer is Cats, so it moves first
@@ -554,11 +575,16 @@ function dogPic(d) {   // d = the colors and ear shape for one kind of dog
   const floppyEars = `<ellipse cx="23" cy="48" rx="11" ry="22" fill="${d.ear}" transform="rotate(18 23 48)"/>
     <ellipse cx="77" cy="48" rx="11" ry="22" fill="${d.ear}" transform="rotate(-18 77 48)"/>`;
   const spots = d.spots ? `<circle cx="38" cy="30" r="4" fill="#1f1a17"/><circle cx="63" cy="27" r="5" fill="#1f1a17"/>
-    <circle cx="31" cy="58" r="3" fill="#1f1a17"/><circle cx="68" cy="52" r="3" fill="#1f1a17"/>` : "";
+    <circle cx="31" cy="58" r="3" fill="#1f1a17"/><circle cx="68" cy="52" r="3" fill="#1f1a17"/>
+    <circle cx="47" cy="24" r="3" fill="#1f1a17"/><circle cx="55" cy="35" r="2.5" fill="#1f1a17"/>
+    <circle cx="36" cy="39" r="2" fill="#1f1a17"/><circle cx="64" cy="40" r="2.5" fill="#1f1a17"/>
+    <circle cx="64" cy="63" r="2.5" fill="#1f1a17"/><circle cx="36" cy="64" r="2" fill="#1f1a17"/>` : "";
+  const muzzleSpots = d.spots ? `<circle cx="42" cy="84" r="1.5" fill="#1f1a17"/><circle cx="58" cy="84" r="1.5" fill="#1f1a17"/>
+    <circle cx="39" cy="76" r="1.2" fill="#1f1a17"/><circle cx="61" cy="76" r="1.2" fill="#1f1a17"/>` : "";
   const brows = d.brows ? `<circle cx="38" cy="40" r="4" fill="${d.tan}"/><circle cx="62" cy="40" r="4" fill="${d.tan}"/>` : "";
   return (d.earType === "pointy" ? pointyEars : "") +
   `<ellipse cx="50" cy="50" rx="27" ry="29" fill="${d.fur}"/>${spots}
-  <ellipse cx="50" cy="76" rx="16" ry="17" fill="${d.tan}"/>
+  <ellipse cx="50" cy="76" rx="16" ry="17" fill="${d.tan}"/>${muzzleSpots}
   <path d="M42 60 q8 -6 16 0 l-3 14 h-10 z" fill="${d.fur}"/>${brows}
   <circle cx="39" cy="50" r="4.5" fill="#5a3210"/><circle cx="61" cy="50" r="4.5" fill="#5a3210"/>
   <circle cx="40.5" cy="48.5" r="1.5" fill="#fff"/><circle cx="62.5" cy="48.5" r="1.5" fill="#fff"/>
@@ -625,7 +651,7 @@ function coinsEarned(name) {   // 5 per win (any mode, any side) + 5 per level g
   let wins = 0;               // so each game and each level-up pays exactly once
   for (const r of records)
     if ((same(r.cats, name) && r.result === "Cats win") || (same(r.dogs, name) && r.result === "Dogs win")) wins++;
-  const levelsGained = computerLevel(name) - 1;   // levels never go down, so this never shrinks
+  const levelsGained = playerLevel(name) - 1;   // levels never go down, so this never shrinks
   return wins * COINS_PER_WIN + levelsGained * LEVEL_UP_COINS;
 }
 function coinsOf(name) {   // earned minus the price of everything this player bought
@@ -696,11 +722,16 @@ function catBody(c) {   // c = the cat's colors: tail, body, chest, front legs
 }
 function dogBody(d) {   // d = the dog's colors: tail, body, chest, front legs (+ spots)
   const spots = d.spots ? `<circle cx="34" cy="96" r="4" fill="#1f1a17"/><circle cx="66" cy="110" r="3.5" fill="#1f1a17"/>
-    <circle cx="62" cy="90" r="3" fill="#1f1a17"/><circle cx="30" cy="114" r="3" fill="#1f1a17"/>` : "";
+    <circle cx="62" cy="90" r="3" fill="#1f1a17"/><circle cx="30" cy="114" r="3" fill="#1f1a17"/>
+    <circle cx="40" cy="84" r="2.5" fill="#1f1a17"/><circle cx="70" cy="98" r="3" fill="#1f1a17"/>
+    <circle cx="28" cy="103" r="2.5" fill="#1f1a17"/><circle cx="58" cy="80" r="2" fill="#1f1a17"/>
+    <circle cx="69" cy="119" r="2" fill="#1f1a17"/>` : "";
+  const legSpots = d.spots ? `<circle cx="42" cy="115" r="2" fill="#1f1a17"/><circle cx="58" cy="121" r="2" fill="#1f1a17"/>
+    <circle cx="44" cy="123" r="1.5" fill="#1f1a17"/>` : "";
   return `<path d="M72 122 Q92 120 90 102" stroke="${d.fur}" stroke-width="7" stroke-linecap="round" fill="none"/>
     <ellipse cx="50" cy="104" rx="25" ry="27" fill="${d.fur}"/>${spots}
     <ellipse cx="50" cy="102" rx="11" ry="15" fill="${d.tan}"/>
-    <rect x="37" y="108" width="10" height="22" rx="4" fill="${d.fur}"/><rect x="53" y="108" width="10" height="22" rx="4" fill="${d.fur}"/>
+    <rect x="37" y="108" width="10" height="22" rx="4" fill="${d.fur}"/><rect x="53" y="108" width="10" height="22" rx="4" fill="${d.fur}"/>${legSpots}
     <ellipse cx="42" cy="129" rx="7" ry="4" fill="${d.tan}"/><ellipse cx="58" cy="129" rx="7" ry="4" fill="${d.tan}"/>`;
 }
 function sittingSvg(avatarId, hatId) {   // body first, then the same head (and hat) as on the board on top
@@ -715,31 +746,63 @@ let petCatLook = ["tabby", ""], petDogLook = ["doberman", ""];
 function gamePics() {
   return {Cats: avatarSvg(petCatLook[0], petCatLook[1]), Dogs: avatarSvg(petDogLook[0], petDogLook[1])};
 }
-function drawPets() {
-  $("petCat").innerHTML = sittingSvg(petCatLook[0], petCatLook[1]);
-  $("petDog").innerHTML = sittingSvg(petDogLook[0], petDogLook[1]);
+function drawPets() {   // the same cat and dog on every tab that has them (Play and Statistics, not Store)
+  for (const el of document.querySelectorAll(".petCat")) el.innerHTML = sittingSvg(petCatLook[0], petCatLook[1]);
+  for (const el of document.querySelectorAll(".petDog")) el.innerHTML = sittingSvg(petDogLook[0], petDogLook[1]);
 }
 
 // ---- Store screen ----
-function shopperNames() {   // the current game's humans first, then every other saved player, then the Computer
-  const names = [];
-  if (game !== null) for (const n of [game.cats, game.dogs]) if (!same(n, "Computer")) names.push(n);
-  for (const n of knownNames()) {
+function shopperNames() {   // Computer always first, then the current game's humans, then every other player
+  const names = ["Computer"];
+  const others = [];
+  if (game !== null) for (const n of [game.cats, game.dogs]) others.push(n);
+  for (const n of knownNames()) others.push(n);
+  for (const p of profiles) others.push(p.name);   // includes names typed into the Store box
+  for (const n of others) {
     let already = false;
     for (const m of names) if (same(m, n)) already = true;
     if (!already) names.push(n);
   }
-  names.push("Computer");
   return names;
+}
+let shopper = "";   // the name the Store is showing right now
+function savedSpelling(typed) {   // "kendra" -> "Kendra" if that name is already known
+  for (const n of shopperNames()) if (same(n, typed)) return n;
+  return typed;
+}
+function showShopList(typed) {   // the pull-down list: every name, or only names starting with what was typed
+  let html = "";
+  for (const n of shopperNames())
+    if (startsWith(n, typed)) html += `<div onmousedown="pickShopper('${n}')">${n}</div>`;
+  $("shopList").innerHTML = html;
+  $("shopList").hidden = html === "";
+}
+function clickDropDown(event) {   // ▼ button: show the whole list (Computer on top)
+  event.preventDefault();          // keeps the click from stealing focus away from the name box
+  $("shopper").focus();
+  if ($("shopList").hidden) showShopList(""); else hide("shopList");
+}
+function pickShopper(name) { $("shopper").value = name; $("shopper").blur(); shopperDone(); }
+function shopperDone() {   // the player picked or typed a name (left the box or pressed Enter)
+  hide("shopList");
+  const typed = $("shopper").value.trim();
+  let msg = "";
+  if (typed === "") msg = "Type a name, or click ▼ to pick one.";
+  else if (typed.includes("|")) msg = "Names can't contain the | character.";
+  if (msg !== "") { $("shopper").value = shopper; $("storeError").textContent = msg; return; }
+  if (!same(typed, shopper)) {
+    shopper = savedSpelling(typed);   // a brand-new name starts with 0 coins
+    changeShopper();
+  }
+  $("shopper").value = shopper;
 }
 function drawStore() {
   const names = shopperNames();
-  const before = $("shopper").value;
-  $("shopper").innerHTML = names.map(n => `<option>${n}</option>`).join("");
-  if (names.includes(before)) $("shopper").value = before;
-  const name = $("shopper").value, p = findProfile(name);
+  if (shopper === "") shopper = names.length > 1 ? names[1] : names[0];   // a real player first, if there is one
+  $("shopper").value = shopper;
+  const name = shopper, p = findProfile(name);
   $("coinNote").hidden = same(name, "Computer");
-  if (same(name, "Computer")) $("shopperCoins").textContent = "Free for the computer";
+  if (same(name, "Computer")) $("shopperCoins").textContent = "Free";
   else $("shopperCoins").textContent = coinsOf(name) + " coins";
   $("previewCat").innerHTML = avatarSvg(p.catAvatar, p.hat);
   $("previewDog").innerHTML = avatarSvg(p.dogAvatar, p.hat);
@@ -759,7 +822,7 @@ function storeCard(p, item) {
     bottom = `<div class="price">${item.price} coins</div><button class="btn" onclick="clickStore('buy','${item.id}')">Buy</button>`;
   } else {                   // owned: no price, no Buy button
     let label = "Already Purchased";
-    if (same(p.name, "Computer")) label = "Free for the computer";
+    if (same(p.name, "Computer")) label = "Free";
     else if (item.price === 0) label = "Free (included)";
     bottom = `<div class="done">${label}</div>`;
     if (!isWearing(p, item)) bottom += `<button class="btn" onclick="clickStore('wear','${item.id}')">Wear</button>`;
@@ -770,7 +833,7 @@ function storeCard(p, item) {
   return `<div class="card${ownedClass}"><div class="itemPic">${pic}</div><b>${item.name}</b>${bottom}</div>`;
 }
 function clickStore(action, id) {
-  const name = $("shopper").value, item = itemById(id);
+  const name = shopper, item = itemById(id);
   let msg = "";
   if (action === "buy") msg = buy(name, id);
   else if (action === "wear") msg = wear(name, id);
@@ -805,7 +868,7 @@ function drawPlay() {
   else if (game.result === "Draw") $("status").textContent = "It's a draw!";
   else $("status").textContent = `${game.result}! ` + (game.result === "Cats win" ? game.cats : game.dogs) + " wins.";
   $("gameInfo").innerHTML = `<b>Mode:</b> ${game.mode}<br><b>Cats:</b> ${game.cats}<br><b>Dogs:</b> ${game.dogs}<br><b>Moves:</b> ${game.moves.length}`;
-  drawLevelBox();
+  drawLevelBoxes();
   let coinLines = "";
   for (const n of [game.cats, game.dogs]) if (!same(n, "Computer")) coinLines += `<br>${n}: ${coinsOf(n)} coins`;
   $("scoreboard").innerHTML = `<i>${game.mode} games only</i><br>${game.cats}: ${totalsText(game.cats, game.mode)}<br>${game.dogs}: ${totalsText(game.dogs, game.mode)}`

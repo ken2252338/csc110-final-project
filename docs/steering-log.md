@@ -104,3 +104,10 @@ You'll use these in your write-up and slides. Template:
   - Claude suggested paying coins only for wins against the computer (to stop friends farming coins) and saving each game's looks for Review. I decided to keep both as they are.
 - **What I learned:** Saving the players' looks once when a game starts (instead of reading them every time the board is drawn) is what keeps a game's pictures from changing halfway through. A level-up bonus can also be calculated from the records, because levels never go down.
 - **Next:** Stop adding prototype features and start the Java version: `/build-feature` F1 (board & rules + tests). Feature freeze is Mon Dec 7.
+
+## 2026-11-30 — Prototype polish: levels, pets, Store
+- **Goal:** Polish the prototype screens before building the Java app.
+- **What I asked for:** Level box at the top called just "Level" (only the level + bar); two Level boxes in Two Players that count wins/losses/draws like Vs Computer, stored per name; the sitting cat/dog on every tab except Store; Store items on one row with more contrast behind them; "Free" for the Computer; more Dalmatian spots; a "Who's shopping?" box I can type in or pick from, with Computer always on top.
+- **How I steered / corrected Claude:** Claude asked whether Two Players should have a separate level; I chose ONE shared level per name instead of its recommended separate levels. I also added that the Level Up! message should name who leveled up, in both modes.
+- **What I learned:** A rule change (shared level) has to be written in decisions.md (D22) and the class design, not just the prototype.
+- **Next:** Click through the updated prototype, then start building the Java app with /build-feature.

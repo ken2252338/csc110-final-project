@@ -195,8 +195,8 @@ so it can't drift or double-count.
 
 **CSC110 concepts shown:** counters, `if/else if`, small focused class.
 
-### `PlayerLevel` — model *(Should feature F12, D15)*
-**Responsibility:** One player's computer level (1–5) and their progress toward the next level. Built fresh by
+### `PlayerLevel` — model *(Should feature F12, D15, D22)*
+**Responsibility:** One player's level (1–5, from games in **both** modes) and their progress toward the next level. The same level sets how smart the computer plays. Built fresh by
 `Arcade.calculateLevel` from the records, never saved, just like `PlayerTotals`.
 
 | Fields / constants | Type | Meaning |
@@ -289,7 +289,7 @@ starting/restarting, the computer's reply, adding each finished game to the hist
 | `private finishGame()` | `records.add(currentGame.toRecord())`. Only called on the move that ends a game, and `tryMove` refuses moves after that, so each game is recorded **once** |
 | `filterRecords(String name, String mode)` | new list of records where `record.matches(name, mode)` |
 | `calculateTotals(String mode)` | loop over records **of that mode only** (D16), for both players: find or create their `PlayerTotals`, `addResult` |
-| `calculateLevel(String name)` | new `PlayerLevel`; loop over records in order, for each Vs Computer record that `hasPlayer(name)`: `addResult(record.getResultFor(name))` |
+| `calculateLevel(String name)` | new `PlayerLevel`; loop over records in order, for each record (any mode, D22) that `hasPlayer(name)`: `addResult(record.getResultFor(name))` |
 | `findProfile(String name)` | find-or-create the `PlayerProfile` for that name (ignoring capitals). "Computer" has one too: it owns everything for free, so players can change its look (D21) |
 | `getCoins(String name)` | `5 × wins` (from records, any mode) `+ 5 × (calculateLevel(name).getLevel() − 1)` − prices of that profile's items |
 | `leveledUp(String name, int levelBefore)` | true if `calculateLevel(name).getLevel() > levelBefore` (the UI shows "Level Up!") |
@@ -325,7 +325,7 @@ Confirmed by the prototype (`docs/04-ui-prototype.md`). Each one only calls `Arc
 | Class | Job |
 |---|---|
 | `Main` | entry point: `GameStore.load()`, then opens `MainWindow`, which pops up the New Game dialog on start (Cancel keeps a saved unfinished game) |
-| `MainWindow` (extends JFrame) | `JTabbedPane` with Play and Statistics tabs, **Menu** button top right. Play tab: big board, status line, Game box with **Play Again**, Computer Level box (`JProgressBar`, Vs Computer only), scoreboard for the current mode, "You Win!" label hidden after 3 s by a `Timer` |
+| `MainWindow` (extends JFrame) | `JTabbedPane` with Play and Statistics tabs, **Menu** button top right. Play tab: big board, status line, a **Level** box at the top of the side panel for each human player (name, "Level N", `JProgressBar`; two boxes in Two Players, D22), Game box with **Play Again**, scoreboard for the current mode, "You Win!" label hidden after 3 s by a `Timer` |
 | `BoardPanel` (extends JPanel) | the 3×3 board of `JButton`s showing `cat.png` / `dog.png` from `images/` (empty = blank). Clickable on Play; `setEnabled(false)` in Review |
 | `SetupDialog` (extends JDialog) | step 1: Two Players / Vs Computer buttons. Step 2: names as editable `JComboBox`es filled from `knownNames()`, Cats/Dogs choice in Vs Computer (computer's box locks to "Computer"), the player's level, `checkNames` messages, Back / Start / Cancel |
 | `StatisticsPanel` (extends JPanel) | inner `JTabbedPane`: **Game Results** (name box + mode dropdown, filtered list, Review button) and **Player Totals** (one table per mode from `calculateTotals(mode)`) |
@@ -341,7 +341,7 @@ Confirmed by the prototype (`docs/04-ui-prototype.md`). Each one only calls `Arc
 | Names: trimmed, not blank, not the same, human not "Computer", no `\|` | `Arcade.checkNames` |
 | Vs Computer: human picks a side, the other side is "Computer" | `Arcade.startNewGame` |
 | Computer: random at level 1, smart (win, block, center, corner) more often at each level | `ComputerPlayer.chooseSquare` / `chooseSmartSquare` |
-| Level: win +1, loss −1 (not below 0), draw 0; 10/13/15/15 to level up; never drops | `PlayerLevel.addResult`, `Arcade.calculateLevel` |
+| Level: win +1, loss −1 (not below 0), draw 0, games in both modes count (D22); 10 per level to level up; never drops | `PlayerLevel.addResult`, `Arcade.calculateLevel` |
 | Play Again keeps the same names, sides and mode | `Arcade.playAgain` |
 | Name suggestions: saved names, once each, not "Computer" | `Arcade.knownNames` |
 | Computer moves first if it is Cats | `Arcade.startNewGame` |

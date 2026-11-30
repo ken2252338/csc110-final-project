@@ -50,7 +50,7 @@
 ### Should (makes it good)
 - [ ] Highlight the three winning squares
 - [ ] Scoreboard (totals for the current mode) always visible on the main screen
-- [ ] F12 Computer levels 1–5 per player, smart moves by chance, Computer Level box with progress bar (D15)
+- [ ] F12 Player levels 1–5 (games in both modes count), smart computer moves by chance, a Level box with progress bar per human player (D15, D22)
 - [ ] F13 Cat / dog pictures on the squares, green theme, bigger board (D18)
 - [ ] F14 Name suggestions from saved names (editable `JComboBox`, D19)
 - [ ] F15 "You Win!" message that hides itself after 3 seconds (D20)
