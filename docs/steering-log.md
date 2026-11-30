@@ -87,3 +87,20 @@ You'll use these in your write-up and slides. Template:
   - I widened who can shop from "only the current game's players" to every saved player, knowing it works on trust with no passwords.
 - **What I learned:** Keeping coins as earned minus spent, instead of a stored number, means a win can't pay twice and a player's coins can't drift. Each store rule takes the player's name, so one player's purchase can't touch another player's coins.
 - **Next:** `/build-feature` F1 (board & rules + tests).
+
+## 2026-11-30 — Prototype polish, Computer looks, levels
+- **Goal:** Polish the prototype and finish the store and level rules.
+- **What I asked for:**
+  - "Starts with" name search on Statistics, and name suggestions only while typing.
+  - Claude's small fixes (Store top bar on one line, bigger Flower Crown, coins on the Play tab).
+  - A bouncing ball with a dotted trail by the title, and a sitting cat and dog in the corner.
+  - A Computer section in the Store.
+  - No Store during a game, with a red note that fades away.
+  - 10 wins per level, a "Level Up!" message, and +5 coins per level-up.
+  - No apostrophe in "Cats turn".
+- **How I steered / corrected Claude:**
+  - Claude first made the sitting pets update the moment someone changed avatars in the Store. I changed that: the pets and the board only change when a **new** game starts.
+  - I replaced my own 10/13/15/15 level targets with 10 for every level.
+  - Claude suggested paying coins only for wins against the computer (to stop friends farming coins) and saving each game's looks for Review. I decided to keep both as they are.
+- **What I learned:** Saving the players' looks once when a game starts (instead of reading them every time the board is drawn) is what keeps a game's pictures from changing halfway through. A level-up bonus can also be calculated from the records, because levels never go down.
+- **Next:** Stop adding prototype features and start the Java version: `/build-feature` F1 (board & rules + tests). Feature freeze is Mon Dec 7.

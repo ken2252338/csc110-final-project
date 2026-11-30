@@ -7,7 +7,7 @@
 | Screen | What's on it | Requirements |
 |---|---|---|
 | **Main window** | Green-field theme. Tabs **Play** and **Statistics**, **Menu** button in the top right | — |
-| **Play tab** | Big 3×3 board: taken squares show an orange tabby cat or a doberman picture, empty squares are blank (no numbers). Status line ("Cats' turn: Kendra", "It's a draw!"), winning squares outlined. Small side boxes: Game (mode, names, moves, **Play Again**), Computer Level (Vs Computer only: "Level 2 of 5" + progress bar), Scoreboard (current mode only) | F1, F2, F4, F5, F9, F11, F12, F13 |
+| **Play tab** | Big 3×3 board: taken squares show an orange tabby cat or a doberman picture, empty squares are blank (no numbers). Status line ("Cats turn: Kendra", "It's a draw!"), winning squares outlined. Small side boxes: Game (mode, names, moves, **Play Again**), Computer Level (Vs Computer only: "Level 2 of 5" + progress bar), Scoreboard (current mode only) | F1, F2, F4, F5, F9, F11, F12, F13 |
 | **"You Win!" message** | Big text over the board with confetti: "You Win!" (Vs Computer) or "Kendra, You Win!" (Two Players). Fades away by itself after 3 seconds. None when the computer wins or on a draw | F15 |
 | **New Game dialog (Menu)** | Step 1: "How do you want to play?" Two Players / Vs Computer / Cancel. Step 2: the chosen mode, "You play as: Cats / Dogs" in Vs Computer, Cats and Dogs name boxes with a drop-down of saved names (the computer's box locks to "Computer"), the player's computer level, red error line, Back / Start / Cancel. Pops up when the app opens | F3, F10, F11, F14 |
 | **"Are you sure?" dialog** | Shown when Menu or Play Again is clicked mid-game; says the game will be thrown away and not recorded | F5 |
@@ -64,3 +64,12 @@ Retaken Nov 30 after all changes below (sample games loaded; Kendra bought the S
 - **Title is just "Tic-Tac-Toe", big, with paw prints for the hyphens.** I tried letters with ears and furry letters and didn't like either.
 - **Coins and a Store tab** (+5 coins per win; 5 cat avatars, 5 dog avatars at 10 coins, 5 hats at 5 coins; Buy / Wear / Take off; hats show on the avatars on the board). Big "Who's shopping?" dropdown, then Dogs / Cats / Hats sections; owned items say "Already Purchased" and can't be bought again. Any saved player can shop, even with no game started ("Go to Store" in the New Game dialog). → **D21**, F16 (Could).
 - **The ✕ on pop-ups works**, the fake window buttons are gone, and **Play Again with no game** opens the New Game dialog.
+
+### Fourth round (Nov 30): polish, Computer looks, levels
+- Statistics name search and the name suggestions narrow as you type ("starts with", ignoring capitals); suggestions only appear once you type. → D6, D19.
+- Coins show in the Play tab's Scoreboard; Store top bar fits on one line; bigger Flower Crown.
+- A bouncing ball with a dotted trail next to the title, and a full-body cat and dog sitting in the Play tab's bottom-right corner (Could items).
+- The Store has a **Computer** choice: everything free, anyone can change its look. The Store **can't be opened during a game** (red note that fades away). The board and the sitting pets only change looks when a **new game starts**. → D21.
+- **10 wins for every level**, a **"Level Up!"** message like "You Win!", and **+5 bonus coins** per level. → D15, D21.
+- Status line reads "Cats turn: Kendra" (no apostrophe).
+- Considered and kept: coins for Two Players wins too, and Review showing each player's current look.

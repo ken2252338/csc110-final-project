@@ -147,7 +147,7 @@ it is, rejects illegal moves, and notices when the game is won or drawn.
 |---|---|
 | `Game(String catsName, String dogsName, String mode)` constructor | empty board, no moves, `IN_PROGRESS` (names already checked by `Arcade`) |
 | `getWhoseTurn()` | `CATS` if the number of moves is even, else `DOGS` (Cats first, D1) |
-| `getCurrentPlayerName()` | name of the player whose turn it is (for "Cats' turn: Kendra") |
+| `getCurrentPlayerName()` | name of the player whose turn it is (for "Cats turn: Kendra") |
 | `tryMove(int square)` | returns `""` and makes the move, or an error: game over / square not 0–8 / square taken. Then updates `result` |
 | `private updateResult()` | winner → `CATS_WIN`/`DOGS_WIN`; else full board → `DRAW` |
 | `isOver()` | `result` is not `IN_PROGRESS` |
@@ -171,7 +171,7 @@ filtering, totals and review. Never changes after it is made.
 |---|---|
 | `GameRecord(String catsName, String dogsName, String mode, String result, ArrayList<Move> moves)` | |
 | `hasPlayer(String name)` | true if either name matches, ignoring capitals (D5) |
-| `matches(String name, String mode)` | filter test: blank name = any player, `"All"` = any mode (D6) |
+| `matches(String name, String mode)` | filter test: either player's name **starts with** `name` ignoring capitals (blank = any player), `"All"` = any mode (D6) |
 | `getResultFor(String name)` | `"Win"`, `"Draw"` or `"Loss"` for that player |
 | `boardAfter(int moveCount)` | a new `Board` with the first `moveCount` moves replayed (for Review, D7) |
 | getters | no setters |
@@ -202,7 +202,7 @@ so it can't drift or double-count.
 | Fields / constants | Type | Meaning |
 |---|---|---|
 | `MAX_LEVEL` | static final int | 5 |
-| `WINS_NEEDED` | static final int[] | `{0, 10, 13, 15, 15}`: `WINS_NEEDED[level]` = progress needed to leave that level |
+| `WINS_NEEDED` | static final int[] | `{0, 10, 10, 10, 10}`: `WINS_NEEDED[level]` = progress needed to leave that level |
 | level | int | starts at 1, never goes down |
 | progress | int | wins − losses since the last level-up, never below 0 |
 
@@ -290,8 +290,9 @@ starting/restarting, the computer's reply, adding each finished game to the hist
 | `filterRecords(String name, String mode)` | new list of records where `record.matches(name, mode)` |
 | `calculateTotals(String mode)` | loop over records **of that mode only** (D16), for both players: find or create their `PlayerTotals`, `addResult` |
 | `calculateLevel(String name)` | new `PlayerLevel`; loop over records in order, for each Vs Computer record that `hasPlayer(name)`: `addResult(record.getResultFor(name))` |
-| `findProfile(String name)` | find-or-create the `PlayerProfile` for that name (ignoring capitals), never for "Computer" (D21) |
-| `getCoins(String name)` | `5 × wins` (from records, any mode) − prices of that profile's items |
+| `findProfile(String name)` | find-or-create the `PlayerProfile` for that name (ignoring capitals). "Computer" has one too: it owns everything for free, so players can change its look (D21) |
+| `getCoins(String name)` | `5 × wins` (from records, any mode) `+ 5 × (calculateLevel(name).getLevel() − 1)` − prices of that profile's items |
+| `leveledUp(String name, int levelBefore)` | true if `calculateLevel(name).getLevel() > levelBefore` (the UI shows "Level Up!") |
 | `buy(String name, String itemId)` | `""` or an error: no such item, the computer, already owned, not enough coins. Then adds the item to **that** profile only |
 | `wear(String name, String itemId)` / `takeOff(...)` | `""` or "doesn't own it yet". Taking off an avatar goes back to the free default |
 | `knownNames()` | every player name in the records once (first spelling, ignoring capitals), not "Computer". For the name suggestions (D19) |

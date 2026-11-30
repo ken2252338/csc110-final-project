@@ -37,7 +37,7 @@
 ## Features by priority
 ### Must (needed for requirements)
 - [ ] F1 Board & rules: legal-move check, whose turn, win check (8 lines), draw check
-- [ ] F2 Play screen: 3×3 clickable board in Cats/Dogs colors, "Cats' turn: Kendra" status, win/draw message
+- [ ] F2 Play screen: 3×3 clickable board in Cats/Dogs colors, "Cats turn: Kendra" status, win/draw message
 - [ ] F3 New-game setup (Menu): step 1 choose mode, step 2 enter names, and in Vs Computer choose Cats or Dogs (D13)
 - [ ] F4 Computer opponent: random legal move right after the human moves
 - [ ] F5 Menu + Play Again, with "Are you sure?" if the current game is unfinished (D14)
@@ -57,7 +57,8 @@
 ### Could (stretch)
 - [ ] Confetti and fade-out on the win message (D20)
 - [ ] Play Again swaps sides
-- [ ] F16 Coins (+5 per win) and Store: buy / wear / take off cat & dog avatars (10) and hats (5), hats drawn on avatars, saved in `data/players.txt` (D21)
+- [ ] Bouncing ball next to the title; sitting cat and dog in the Play tab corner
+- [ ] F16 Coins (+5 per win, +5 per level-up) and Store (Computer's look changeable for free, closed during a game): buy / wear / take off cat & dog avatars (10) and hats (5), hats drawn on avatars, saved in `data/players.txt` (D21)
 
 ## Build order
 <!-- Models + rules first, then UI wiring, then save/load, then polish. -->

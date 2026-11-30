@@ -32,7 +32,11 @@
   .status { font-size:20px; font-weight:bold; color:#2f4f33; margin:0 0 10px; }
   .error { color:#a8432c; font-weight:bold; min-height:20px; margin:6px 0; }
   .saved { color:#5b8c5a; font-size:12px; min-height:16px; }
-  .side { flex:0 0 170px; font-size:12px; }
+  .side { flex:0 0 170px; font-size:12px; display:flex; flex-direction:column; }
+  .pets { margin-top:auto; display:flex; justify-content:flex-end; align-items:flex-end; gap:2px; }
+  .pet { width:82px; height:111px; }
+  .pet svg { width:100%; height:100%; display:block; }
+  .bounce { height:56px; width:160px; margin-left:18px; overflow:visible; }
   .side .btn { padding:4px 10px; }
   .side-total { flex:1; }
   .subtabs { padding:0; margin-bottom:12px; background:none; }
@@ -45,13 +49,15 @@
   .suggest div:hover { background:#d6e4d0; }
   .closeX { cursor:pointer; padding:0 4px; }
   .closeX:hover { background:#a8432c; }
-  .shopBar { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:10px 14px;
+  .shopBar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 14px;
              background:#e3ead8; border:2px solid #5b8c5a; }
-  .shopLabel { font-size:26px; font-weight:bold; color:#2f4f33; }
-  .shopSelect { font-size:24px; font-weight:bold; padding:4px 10px; color:#2f4f33; background:#fbfaf3; border:2px solid #3d6b45; }
+  .shopLabel { font-size:24px; font-weight:bold; color:#2f4f33; }
+  #storeError:empty, #storeMsg:empty { display:none; }   /* no empty gap when there's no message */
+  .shopSelect { font-size:22px; font-weight:bold; padding:4px 10px; color:#2f4f33; background:#fbfaf3; border:2px solid #3d6b45; }
+  .coinHead { display:inline-block; margin-top:6px; color:#a87a1f; }
   .coins { font-size:22px; font-weight:bold; color:#a87a1f; }
   .previews { display:flex; gap:8px; text-align:center; font-size:11px; margin-left:auto; }
-  .preview { width:56px; height:56px; background:#fbfaf3; border:2px solid #9fbf94; }
+  .preview { width:50px; height:50px; background:#fbfaf3; border:2px solid #9fbf94; }
   .preview svg, .itemPic svg { width:100%; height:100%; display:block; }
   .shopHead { margin:12px 0 6px; padding-bottom:2px; font-size:18px; color:#3d6b45; border-bottom:2px solid #9fbf94; }
   .cards { display:flex; gap:10px; flex-wrap:wrap; }
@@ -81,6 +87,10 @@
   .note { color:#666; font-size:12px; }
   ol { margin:4px 0; padding-left:22px; max-height:180px; overflow-y:auto; }
   li.now { font-weight:bold; background:#f3e6c4; }
+  .fadeNote { position:fixed; top:150px; left:50%; transform:translateX(-50%); z-index:20; pointer-events:none;
+              padding:10px 18px; font-size:16px; font-weight:bold; white-space:nowrap; color:#b3261e; background:#fff4f0; border:2px solid #b3261e; }
+  .fadeNote.show { animation:noteFade 4.5s forwards; }
+  @keyframes noteFade { 0% { opacity:0; } 8% { opacity:1; } 78% { opacity:1; } 100% { opacity:0; } }
   .winOverlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
   .winOverlay.show { animation:winFade 3s forwards; }
   @keyframes winFade { 0% { opacity:0; transform:scale(0.8); } 15% { opacity:1; transform:scale(1); } 70% { opacity:1; } 100% { opacity:0; } }
@@ -119,6 +129,7 @@
           <div class="bar" id="levelBar"><div class="bar-fill" id="levelFill"></div></div>
         </fieldset>
         <fieldset><legend>Scoreboard</legend><div id="scoreboard"></div></fieldset>
+        <div class="pets"><div class="pet" id="petCat"></div><div class="pet" id="petDog"></div></div>
       </div>
     </div>
   </div>
@@ -160,12 +171,11 @@
 
   <!-- STORE TAB -->
   <div class="page" id="pageStore" hidden>
-    <p class="note" id="storeEmpty">No players yet. A player shows up here after their first game.</p>
     <div id="storeMain">
       <div class="shopBar">
         <label class="shopLabel" for="shopper">Who's shopping?</label>
         <select id="shopper" class="shopSelect" onchange="changeShopper()"></select>
-        <div><div class="coins" id="shopperCoins"></div><div class="note">Win a game: +5 coins</div></div>
+        <div><div class="coins" id="shopperCoins"></div><div class="note" id="coinNote">Win a game: +5 coins</div></div>
         <div class="previews">
           <div><div class="preview" id="previewCat"></div>As Cats</div>
           <div><div class="preview" id="previewDog"></div>As Dogs</div>
@@ -222,6 +232,9 @@
     <button class="btn" onclick="hide('confirmDialog')">No, keep playing</button>
   </div>
 </div></div>
+
+<!-- RED NOTE that fades away on its own (e.g. "can't open the Store during a game") -->
+<div class="fadeNote" id="fadeNote" hidden></div>
 
 <!-- WIN MESSAGE (with confetti) - appears, then fades away on its own -->
 <div class="winOverlay" id="winDialog" hidden>
@@ -301,7 +314,7 @@ function clickSquare(sq) {
 }
 // ---- Computer difficulty (Arcade.computerLevel / ComputerPlayer.chooseMove in Java) ----
 const MAX_LEVEL = 5;
-const WINS_NEEDED = [0, 10, 13, 15, 15];   // WINS_NEEDED[level] = net wins to go from that level to the next
+const WINS_NEEDED = [0, 10, 10, 10, 10];   // WINS_NEEDED[level] = net wins to go from that level to the next
 function humanName(g) { return g.cats === "Computer" ? g.dogs : g.cats; }
 // Replays this player's games vs the computer in order. Win +1, loss -1 (not below 0), draw 0.
 // Reaching WINS_NEEDED moves up a level and progress starts again at 0. Levels never go down.
@@ -370,10 +383,16 @@ function checkForWinner() {
   if (game.result !== "Cats win" && game.result !== "Dogs win") return;   // still playing, or a draw
   const winner = game.result === "Cats win" ? game.cats : game.dogs;
   if (winner === "Computer") return;   // no party when the computer wins
-  showWinPopup(game.mode === "Vs Computer" ? "You Win!" : `${winner}, You Win!`);
+  showWinPopup(game.mode === "Vs Computer" ? "You Win!" : `${winner}, You Win!`, `+${COINS_PER_WIN} coins`);
+  const leveledUp = game.mode === "Vs Computer" && computerLevel(winner) > game.levelAtStart;
+  if (leveledUp) {   // after the win message fades, the same kind of message for the new level
+    setTimeout(function () {
+      showWinPopup("Level Up!", `Level ${computerLevel(winner)} · +${LEVEL_UP_COINS} bonus coins`);
+    }, 3100);
+  }
 }
-function showWinPopup(text) {
-  $("winText").innerHTML = text + `<div class="winCoins">+${COINS_PER_WIN} coins</div>`;
+function showWinPopup(text, smallLine) {
+  $("winText").innerHTML = text + `<div class="winCoins">${smallLine}</div>`;
   const box = $("confetti");
   box.innerHTML = "";
   for (let i = 0; i < 120; i++) {
@@ -415,6 +434,9 @@ function clickPlayAgain() {
 }
 function beginGame(c, d, mode) {
   game = makeGame(c, d, mode);
+  petCatLook = lookFor(c, "Cats");
+  petDogLook = lookFor(d, "Dogs");
+  game.levelAtStart = mode === "Vs Computer" ? computerLevel(humanName(game)) : 0;   // to spot a level-up
   $("playError").textContent = "";
   drawPlay();
   if (computerSide(game) === "Cats") setTimeout(computerMove, 500);   // computer is Cats, so it moves first
@@ -466,7 +488,7 @@ function nameTyped(side) {
       html += `<div onmousedown="pickName('${side}', '${name}')">${name}</div>`;
   }
   list.innerHTML = html;
-  list.hidden = box.disabled || html === "";
+  list.hidden = box.disabled || typed === "" || html === "";   // nothing typed yet = no list
 }
 function pickName(side, name) {
   $("setup" + side).value = name;   // uses the saved spelling, so totals stay together
@@ -550,38 +572,34 @@ const HAT_TOP = `<rect x="36" y="6" width="28" height="26" fill="#222"/><rect x=
   <rect x="28" y="30" width="44" height="5" rx="2" fill="#222"/>`;
 const HAT_CROWN = `<polygon points="32,34 32,14 41,24 50,8 59,24 68,14 68,34" fill="#e0b23a" stroke="#a87a1f" stroke-width="1.5"/>
   <circle cx="50" cy="28" r="3" fill="#ef476f"/><circle cx="40" cy="29" r="2" fill="#118ab2"/><circle cx="60" cy="29" r="2" fill="#118ab2"/>`;
-const HAT_FLOWERS = `<path d="M26 34 Q50 24 74 34" stroke="#5b8c5a" stroke-width="3" fill="none"/>
-  <circle cx="30" cy="32" r="5" fill="#f7b6b6"/><circle cx="40" cy="28.5" r="5" fill="#fff"/><circle cx="50" cy="27" r="5" fill="#f7d26b"/>
-  <circle cx="60" cy="28.5" r="5" fill="#fff"/><circle cx="70" cy="32" r="5" fill="#f7b6b6"/>
-  <circle cx="30" cy="32" r="2" fill="#e0a526"/><circle cx="40" cy="28.5" r="2" fill="#e0a526"/><circle cx="50" cy="27" r="2" fill="#c97a1f"/>
-  <circle cx="60" cy="28.5" r="2" fill="#e0a526"/><circle cx="70" cy="32" r="2" fill="#e0a526"/>`;
+const HAT_FLOWERS = `<path d="M24 34 Q50 20 76 34" stroke="#5b8c5a" stroke-width="4" fill="none"/>
+  <circle cx="28" cy="30" r="7" fill="#f7b6b6"/><circle cx="39" cy="24" r="7" fill="#fff"/><circle cx="50" cy="21" r="8" fill="#f7d26b"/>
+  <circle cx="61" cy="24" r="7" fill="#fff"/><circle cx="72" cy="30" r="7" fill="#f7b6b6"/>
+  <circle cx="28" cy="30" r="3" fill="#e0a526"/><circle cx="39" cy="24" r="3" fill="#e0a526"/><circle cx="50" cy="21" r="3" fill="#c97a1f"/>
+  <circle cx="61" cy="24" r="3" fill="#e0a526"/><circle cx="72" cy="30" r="3" fill="#e0a526"/>`;
 
 const HAT_COWBOY = `<path d="M38 31 L40 12 Q50 5 60 12 L62 31 Z" fill="#8a5a2b"/><rect x="39" y="24" width="22" height="4" fill="#5a3a1a"/>
   <ellipse cx="50" cy="31" rx="28" ry="5" fill="#7a4e24"/>`;
 
 // ---- Store items (ShopItem in Java). Price 0 = free default that everyone owns ----
 const COINS_PER_WIN = 5;
+function catItem(id, name, price, look) {   // look = the colors, kept for the sitting picture too
+  return {id: id, name: name, type: "Avatar", side: "Cats", price: price, look: look, art: catPic(look)};
+}
+function dogItem(id, name, price, look) {
+  return {id: id, name: name, type: "Avatar", side: "Dogs", price: price, look: look, art: dogPic(look)};
+}
 const SHOP_ITEMS = [
-  {id:"tabby", name:"Orange Tabby", type:"Avatar", side:"Cats", price:0,
-   art: catPic({fur:"#f28c28", ears:"#f28c28", inner:"#f7b6b6", stripes:"#b5500c", muzzle:"#fde3c4", eyes:"#7cb342", line:"#7a3a10", whisker:"#fff"})},
-  {id:"siamese", name:"Siamese", type:"Avatar", side:"Cats", price:10,
-   art: catPic({fur:"#f3e6d0", ears:"#5a3d2e", inner:"#8a6a5a", stripes:"", muzzle:"#6b4a3a", eyes:"#4aa3df", line:"#2b1d16", whisker:"#fff"})},
-  {id:"blackcat", name:"Black Cat", type:"Avatar", side:"Cats", price:10,
-   art: catPic({fur:"#2b2b2b", ears:"#2b2b2b", inner:"#c97a8a", stripes:"", muzzle:"#3d3d3d", eyes:"#f2c14e", line:"#111", whisker:"#ddd"})},
-  {id:"graytabby", name:"Gray Tabby", type:"Avatar", side:"Cats", price:10,
-   art: catPic({fur:"#9aa0a6", ears:"#9aa0a6", inner:"#f0b8c0", stripes:"#555b61", muzzle:"#e8e8e8", eyes:"#e0a526", line:"#333", whisker:"#fff"})},
-  {id:"snowcat", name:"Snow White Cat", type:"Avatar", side:"Cats", price:10,
-   art: catPic({fur:"#fdfdfb", ears:"#fdfdfb", inner:"#f7b6b6", stripes:"", muzzle:"#f1ece4", eyes:"#4aa3df", line:"#888", whisker:"#bbb"})},
-  {id:"doberman", name:"Doberman", type:"Avatar", side:"Dogs", price:0,
-   art: dogPic({fur:"#1f1a17", ear:"#1f1a17", tan:"#b5651d", earType:"pointy", brows:true, spots:false})},
-  {id:"golden", name:"Golden Retriever", type:"Avatar", side:"Dogs", price:10,
-   art: dogPic({fur:"#d9a441", ear:"#b9822b", tan:"#f0c77a", earType:"floppy", brows:false, spots:false})},
-  {id:"dalmatian", name:"Dalmatian", type:"Avatar", side:"Dogs", price:10,
-   art: dogPic({fur:"#f7f7f2", ear:"#1f1a17", tan:"#ffffff", earType:"floppy", brows:false, spots:true})},
-  {id:"husky", name:"Husky", type:"Avatar", side:"Dogs", price:10,
-   art: dogPic({fur:"#6b7480", ear:"#6b7480", tan:"#f4f4f4", earType:"pointy", brows:true, spots:false})},
-  {id:"beagle", name:"Beagle", type:"Avatar", side:"Dogs", price:10,
-   art: dogPic({fur:"#d9a46b", ear:"#8a4b1a", tan:"#ffffff", earType:"floppy", brows:false, spots:false})},
+  catItem("tabby", "Orange Tabby", 0, {fur:"#f28c28", ears:"#f28c28", inner:"#f7b6b6", stripes:"#b5500c", muzzle:"#fde3c4", eyes:"#7cb342", line:"#7a3a10", whisker:"#fff"}),
+  catItem("siamese", "Siamese", 10, {fur:"#f3e6d0", ears:"#5a3d2e", inner:"#8a6a5a", stripes:"", muzzle:"#6b4a3a", eyes:"#4aa3df", line:"#2b1d16", whisker:"#fff"}),
+  catItem("blackcat", "Black Cat", 10, {fur:"#2b2b2b", ears:"#2b2b2b", inner:"#c97a8a", stripes:"", muzzle:"#3d3d3d", eyes:"#f2c14e", line:"#111", whisker:"#ddd"}),
+  catItem("graytabby", "Gray Tabby", 10, {fur:"#9aa0a6", ears:"#9aa0a6", inner:"#f0b8c0", stripes:"#555b61", muzzle:"#e8e8e8", eyes:"#e0a526", line:"#333", whisker:"#fff"}),
+  catItem("snowcat", "Snow White Cat", 10, {fur:"#fdfdfb", ears:"#fdfdfb", inner:"#f7b6b6", stripes:"", muzzle:"#f1ece4", eyes:"#4aa3df", line:"#888", whisker:"#bbb"}),
+  dogItem("doberman", "Doberman", 0, {fur:"#1f1a17", ear:"#1f1a17", tan:"#b5651d", earType:"pointy", brows:true, spots:false}),
+  dogItem("golden", "Golden Retriever", 10, {fur:"#d9a441", ear:"#b9822b", tan:"#f0c77a", earType:"floppy", brows:false, spots:false}),
+  dogItem("dalmatian", "Dalmatian", 10, {fur:"#f7f7f2", ear:"#1f1a17", tan:"#ffffff", earType:"floppy", brows:false, spots:true}),
+  dogItem("husky", "Husky", 10, {fur:"#6b7480", ear:"#6b7480", tan:"#f4f4f4", earType:"pointy", brows:true, spots:false}),
+  dogItem("beagle", "Beagle", 10, {fur:"#d9a46b", ear:"#8a4b1a", tan:"#ffffff", earType:"floppy", brows:false, spots:false}),
   {id:"party", name:"Party Hat", type:"Hat", side:"Any", price:5, art: HAT_PARTY},
   {id:"tophat", name:"Top Hat", type:"Hat", side:"Any", price:5, art: HAT_TOP},
   {id:"crown", name:"Crown", type:"Hat", side:"Any", price:5, art: HAT_CROWN},
@@ -599,12 +617,16 @@ function findProfile(name) {   // find-or-create, ignoring capitals, so one name
   profiles.push(p);
   return p;
 }
-function owns(p, id) { return itemById(id).price === 0 || p.owned.includes(id); }
-function coinsEarned(name) {   // 5 per win, any mode, any side. Each game is recorded once, so it pays once
-  let wins = 0;
+function owns(p, id) {   // the computer gets everything for free
+  return same(p.name, "Computer") || itemById(id).price === 0 || p.owned.includes(id);
+}
+const LEVEL_UP_COINS = 5;
+function coinsEarned(name) {   // 5 per win (any mode, any side) + 5 per level gained. Both come from the records,
+  let wins = 0;               // so each game and each level-up pays exactly once
   for (const r of records)
     if ((same(r.cats, name) && r.result === "Cats win") || (same(r.dogs, name) && r.result === "Dogs win")) wins++;
-  return wins * COINS_PER_WIN;
+  const levelsGained = computerLevel(name) - 1;   // levels never go down, so this never shrinks
+  return wins * COINS_PER_WIN + levelsGained * LEVEL_UP_COINS;
 }
 function coinsOf(name) {   // earned minus the price of everything this player bought
   let spent = 0;
@@ -650,15 +672,56 @@ function avatarSvg(avatarId, hatId) {
   if (hatId === "") return `<svg viewBox="0 0 100 100">${face}</svg>`;
   return `<svg viewBox="0 0 100 100"><g transform="translate(10,18) scale(0.8)">${face}</g>${itemById(hatId).art}</svg>`;
 }
+function lookFor(name, side) {   // [avatar id, hat id] this player wears on this side
+  const p = findProfile(name);   // the computer has a profile too, so players can change its look
+  return [side === "Cats" ? p.catAvatar : p.dogAvatar, p.hat];
+}
 function picFor(name, side) {
-  if (same(name, "Computer")) return avatarSvg(side === "Cats" ? "tabby" : "doberman", "");
-  const p = findProfile(name);
-  return avatarSvg(side === "Cats" ? p.catAvatar : p.dogAvatar, p.hat);
+  const look = lookFor(name, side);
+  return avatarSvg(look[0], look[1]);
 }
 function boardPics(catsName, dogsName) { return {Cats: picFor(catsName, "Cats"), Dogs: picFor(dogsName, "Dogs")}; }
 
+// ---- Full-body sitting pets (bottom right of the Play tab) ----
+function catBody(c) {   // c = the cat's colors: tail, body, chest, front legs
+  const tailStripes = c.stripes === "" ? "" :
+    `<path d="M70 120 Q98 114 92 84" stroke="${c.stripes}" stroke-width="9" stroke-dasharray="3 7" fill="none"/>`;
+  const bodyStripes = c.stripes === "" ? "" :
+    `<path d="M28 92 q6 2 8 8 M72 92 q-6 2 -8 8 M27 104 q6 2 8 8 M73 104 q-6 2 -8 8" stroke="${c.stripes}" stroke-width="3" fill="none"/>`;
+  return `<path d="M70 120 Q98 114 92 84" stroke="${c.fur}" stroke-width="9" stroke-linecap="round" fill="none"/>${tailStripes}
+    <ellipse cx="50" cy="102" rx="27" ry="28" fill="${c.fur}"/>${bodyStripes}
+    <ellipse cx="50" cy="104" rx="12" ry="16" fill="${c.muzzle}"/>
+    <rect x="37" y="108" width="10" height="22" rx="5" fill="${c.fur}"/><rect x="53" y="108" width="10" height="22" rx="5" fill="${c.fur}"/>
+    <ellipse cx="42" cy="129" rx="7" ry="4" fill="${c.muzzle}"/><ellipse cx="58" cy="129" rx="7" ry="4" fill="${c.muzzle}"/>`;
+}
+function dogBody(d) {   // d = the dog's colors: tail, body, chest, front legs (+ spots)
+  const spots = d.spots ? `<circle cx="34" cy="96" r="4" fill="#1f1a17"/><circle cx="66" cy="110" r="3.5" fill="#1f1a17"/>
+    <circle cx="62" cy="90" r="3" fill="#1f1a17"/><circle cx="30" cy="114" r="3" fill="#1f1a17"/>` : "";
+  return `<path d="M72 122 Q92 120 90 102" stroke="${d.fur}" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <ellipse cx="50" cy="104" rx="25" ry="27" fill="${d.fur}"/>${spots}
+    <ellipse cx="50" cy="102" rx="11" ry="15" fill="${d.tan}"/>
+    <rect x="37" y="108" width="10" height="22" rx="4" fill="${d.fur}"/><rect x="53" y="108" width="10" height="22" rx="4" fill="${d.fur}"/>
+    <ellipse cx="42" cy="129" rx="7" ry="4" fill="${d.tan}"/><ellipse cx="58" cy="129" rx="7" ry="4" fill="${d.tan}"/>`;
+}
+function sittingSvg(avatarId, hatId) {   // body first, then the same head (and hat) as on the board on top
+  const item = itemById(avatarId);
+  const body = item.side === "Cats" ? catBody(item.look) : dogBody(item.look);
+  const head = avatarSvg(avatarId, hatId).replace("<svg ", `<svg width="100" height="100" `);
+  return `<svg viewBox="0 0 100 135">${body}${head}</svg>`;
+}
+// The looks for this game, saved when the game starts. The board and the pets both use them,
+// so Store changes only show up once a NEW game starts.
+let petCatLook = ["tabby", ""], petDogLook = ["doberman", ""];
+function gamePics() {
+  return {Cats: avatarSvg(petCatLook[0], petCatLook[1]), Dogs: avatarSvg(petDogLook[0], petDogLook[1])};
+}
+function drawPets() {
+  $("petCat").innerHTML = sittingSvg(petCatLook[0], petCatLook[1]);
+  $("petDog").innerHTML = sittingSvg(petDogLook[0], petDogLook[1]);
+}
+
 // ---- Store screen ----
-function shopperNames() {   // the current game's humans first, then every other saved player
+function shopperNames() {   // the current game's humans first, then every other saved player, then the Computer
   const names = [];
   if (game !== null) for (const n of [game.cats, game.dogs]) if (!same(n, "Computer")) names.push(n);
   for (const n of knownNames()) {
@@ -666,18 +729,18 @@ function shopperNames() {   // the current game's humans first, then every other
     for (const m of names) if (same(m, n)) already = true;
     if (!already) names.push(n);
   }
+  names.push("Computer");
   return names;
 }
 function drawStore() {
   const names = shopperNames();
-  $("storeEmpty").hidden = names.length > 0;
-  $("storeMain").hidden = names.length === 0;
-  if (names.length === 0) return;
   const before = $("shopper").value;
   $("shopper").innerHTML = names.map(n => `<option>${n}</option>`).join("");
   if (names.includes(before)) $("shopper").value = before;
   const name = $("shopper").value, p = findProfile(name);
-  $("shopperCoins").textContent = coinsOf(name) + " coins";
+  $("coinNote").hidden = same(name, "Computer");
+  if (same(name, "Computer")) $("shopperCoins").textContent = "Free for the computer";
+  else $("shopperCoins").textContent = coinsOf(name) + " coins";
   $("previewCat").innerHTML = avatarSvg(p.catAvatar, p.hat);
   $("previewDog").innerHTML = avatarSvg(p.dogAvatar, p.hat);
   $("cardsDogs").innerHTML = storeCards(p, "Avatar", "Dogs");
@@ -695,7 +758,10 @@ function storeCard(p, item) {
   if (!owns(p, item.id)) {   // not owned: show the price and a Buy button
     bottom = `<div class="price">${item.price} coins</div><button class="btn" onclick="clickStore('buy','${item.id}')">Buy</button>`;
   } else {                   // owned: no price, no Buy button
-    bottom = `<div class="done">${item.price === 0 ? "Free (included)" : "Already Purchased"}</div>`;
+    let label = "Already Purchased";
+    if (same(p.name, "Computer")) label = "Free for the computer";
+    else if (item.price === 0) label = "Free (included)";
+    bottom = `<div class="done">${label}</div>`;
     if (!isWearing(p, item)) bottom += `<button class="btn" onclick="clickStore('wear','${item.id}')">Wear</button>`;
     else if (item.price === 0) bottom += `<div class="done">Wearing ✓</div>`;   // the free default can't be taken off
     else bottom += `<div class="done">Wearing ✓</div><button class="btn" onclick="clickStore('off','${item.id}')">Take off</button>`;
@@ -731,19 +797,26 @@ function drawBoard(el, b, line, clickable, pics) {   // pics = {Cats: picture, D
   }
 }
 function drawPlay() {
+  drawPets();
   if (game === null) { $("status").textContent = "Click Menu to start"; drawBoard($("board"), Array(9).fill(""), null, true, {}); return; }
   const b = boardAfter(game.moves, game.moves.length);
-  drawBoard($("board"), b, winLine(b), true, boardPics(game.cats, game.dogs));
-  if (game.result === "In progress") $("status").textContent = `${whoseTurn()}' turn: ${currentName()}`;
+  drawBoard($("board"), b, winLine(b), true, gamePics());
+  if (game.result === "In progress") $("status").textContent = `${whoseTurn()} turn: ${currentName()}`;
   else if (game.result === "Draw") $("status").textContent = "It's a draw!";
   else $("status").textContent = `${game.result}! ` + (game.result === "Cats win" ? game.cats : game.dogs) + " wins.";
   $("gameInfo").innerHTML = `<b>Mode:</b> ${game.mode}<br><b>Cats:</b> ${game.cats}<br><b>Dogs:</b> ${game.dogs}<br><b>Moves:</b> ${game.moves.length}`;
   drawLevelBox();
-  $("scoreboard").innerHTML = `<i>${game.mode} games only</i><br>${game.cats}: ${totalsText(game.cats, game.mode)}<br>${game.dogs}: ${totalsText(game.dogs, game.mode)}`;
+  let coinLines = "";
+  for (const n of [game.cats, game.dogs]) if (!same(n, "Computer")) coinLines += `<br>${n}: ${coinsOf(n)} coins`;
+  $("scoreboard").innerHTML = `<i>${game.mode} games only</i><br>${game.cats}: ${totalsText(game.cats, game.mode)}<br>${game.dogs}: ${totalsText(game.dogs, game.mode)}`
+    + `<br><b class="coinHead">Coins</b>${coinLines}`;
   $("saved").textContent = "Saved automatically (not really — prototype)";
 }
-function matches(r, name, mode) {
-  return (name === "" || same(r.cats, name) || same(r.dogs, name)) && (mode === "All" || r.mode === mode);
+function startsWith(fullName, typed) {   // "Kendra" starts with "ke", ignoring capitals
+  return fullName.trim().toLowerCase().startsWith(typed.trim().toLowerCase());
+}
+function matches(r, name, mode) {   // updates as you type: "Ke" already shows Kendra's games
+  return (name === "" || startsWith(r.cats, name) || startsWith(r.dogs, name)) && (mode === "All" || r.mode === mode);
 }
 function drawResults() {
   const name = $("filterName").value.trim(), mode = $("filterMode").value;
@@ -770,7 +843,23 @@ function showSubTab(t) {
 }
 function loadSamples() { records = records.concat(SAMPLE_RECORDS); selected = -1; drawResults(); }
 function clearFilter() { $("filterName").value = ""; $("filterMode").value = "All"; drawResults(); }
+function gameInProgress() { return game !== null && game.result === "In progress"; }
+let noteTimer = null;
+function showFadingNote(text) {   // red note that shows for a few seconds, then fades away on its own
+  const note = $("fadeNote");
+  note.textContent = text;
+  note.hidden = false;
+  note.classList.remove("show");
+  void note.offsetWidth;          // restarts the fade if it's clicked again
+  note.classList.add("show");
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(function () { note.hidden = true; }, 4500);
+}
 function showTab(t) {
+  if (t === "store" && gameInProgress()) {   // no shopping in the middle of a game
+    showFadingNote("You can't access the Store until you finish this game.");
+    return;
+  }
   const pages = {play: "pagePlay", results: "pageResults", store: "pageStore"};
   const tabs = {play: "tabPlay", results: "tabResults", store: "tabStore"};
   for (const k in pages) {
@@ -805,9 +894,21 @@ const PAW_PIC = `<svg viewBox="0 0 100 100" fill="#f6f3e8">
   <ellipse cx="50" cy="66" rx="24" ry="20"/><ellipse cx="22" cy="40" rx="10" ry="13"/>
   <ellipse cx="40" cy="22" rx="10" ry="13"/><ellipse cx="60" cy="22" rx="10" ry="13"/><ellipse cx="78" cy="40" rx="10" ry="13"/>
 </svg>`;
+// A ball that drops in and bounces lower each time. The dotted path draws itself in behind the ball
+// (a mask reveals it at the same speed the ball moves), then it all starts again.
+const BOUNCE_PATH = "M4 6 Q14 6 24 52 Q38 2 52 52 Q64 16 76 52 Q86 28 96 52 Q104 38 112 52 Q118 45 124 52 L156 52";
+const BOUNCING_BALL = `<svg class="bounce" viewBox="0 0 160 60">
+  <mask id="trailMask"><path d="${BOUNCE_PATH}" stroke="#fff" stroke-width="8" fill="none" pathLength="100"
+      stroke-dasharray="100" stroke-dashoffset="100">
+    <animate attributeName="stroke-dashoffset" from="100" to="0" dur="3s" repeatCount="indefinite"/></path></mask>
+  <path d="${BOUNCE_PATH}" stroke="#f6f3e8" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"
+      fill="none" opacity="0.8" mask="url(#trailMask)"/>
+  <circle r="6" fill="#d9a441" stroke="#a87a1f" stroke-width="1.5">
+    <animateMotion dur="3s" repeatCount="indefinite" calcMode="paced" path="${BOUNCE_PATH}"/></circle>
+</svg>`;
 function drawTitle() {
   const paw = `<span class="titlePaw">${PAW_PIC}</span>`;
-  $("bigTitle").innerHTML = "Tic" + paw + "Tac" + paw + "Toe";
+  $("bigTitle").innerHTML = "Tic" + paw + "Tac" + paw + "Toe" + BOUNCING_BALL;
 }
 
 drawTitle();
