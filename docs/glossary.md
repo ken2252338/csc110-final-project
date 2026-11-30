@@ -24,5 +24,11 @@ _Avoid_: match, result (on its own), log.
 **Result**: How a finished game ended: Cats win, Dogs win, or draw.
 _Avoid_: outcome, score.
 
+**Square**: One of the 9 board spaces, numbered 0–8 in code (left to right, top to bottom) and shown as 1–9 on screen.
+_Avoid_: cell, spot, tile.
+
+**Arcade**: The manager class that owns the current game and the list of game records and enforces the app-wide rules.
+_Avoid_: GameManager, controller.
+
 **Totals**: Each player's count of wins, draws, and losses, calculated from the game records (each record counted once).
 _Avoid_: score, stats, standings.

@@ -24,3 +24,10 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** I decided the open rules: Cats always go first, an abandoned game isn't recorded, in Vs Computer mode the human is Cats against "Computer", the app auto-saves after every move, names ignore spaces and capitals, the filters for name and mode work together, and you review a game with Previous/Next. I also approved the Must/Should/Could priorities. Each time I chose Claude's recommended option and didn't change any of its suggestions.
 - **What I learned:** Every requirement has to map to a feature. Rules the requirements leave open have to be decided and written down (`docs/decisions.md`). Calculating totals from the records, instead of storing a separate count, means a game can't be counted twice.
 - **Next:** `/class-design`, then `/ui-prototype`. Both are due Mon Nov 30.
+
+## 2026-11-29 — Class design
+- **Goal:** Design my classes and save-file format (`docs/03-class-design.md`).
+- **What I asked for:** `/class-design`. Claude drafted 6 model classes (`Move`, `Board`, `Game`, `GameRecord`, `PlayerTotals`, `ComputerPlayer`), a manager (`Arcade`), a file store (`GameStore`) and the UI classes.
+- **How I steered / corrected Claude:** I made 4 decisions: methods return a `String` error message, squares are numbered 0–8, totals use the first spelling of a name, and there are two save files. Claude then made 4 choices on its own (no `|` in names, `current.txt` empty after a game ends, `playMove` also makes the computer's move, loading replays the moves). I reviewed and approved all of them. I picked Claude's recommendation every time and didn't reject anything.
+- **What I learned:** The manager class (`Arcade`) owns the current game *and* the history, and every rule goes through it. I first said `PlayerTotals` "stores" the counts, and Claude corrected me: totals are *calculated* from the records every time, so they're never saved and can't drift.
+- **Next:** `/ui-prototype` (due Mon Nov 30 along with the plan and this design).

@@ -1,39 +1,286 @@
 # Class Design (Data Design)
-<!-- Fill with /class-design. Due Mon Nov 30. Keep this TRUE as the code changes: Claude reads it before every feature. -->
+<!-- Filled with /class-design. Due Mon Nov 30. Keep this TRUE as the code changes: Claude reads it before every feature. -->
 
 ## Big picture
-<!-- 2-3 sentences: which class holds what, and how the UI talks to the model. -->
+`Arcade` is the manager: it owns the **current game** (`Game`) and the history (`ArrayList<GameRecord>`), and every
+rule goes through it. The **moves are the source of truth**: a `Board` can always be rebuilt by replaying a move list,
+which is how save/load and Review both work. The Swing UI only calls `Arcade` methods; model methods that can fail
+return a `String` message (`""` = OK) that the UI shows (D8). `GameStore` saves/loads the `Arcade` as `|` text files.
 
 ## Class diagram
 ```mermaid
 classDiagram
-    class Example {
-        -String name
-        +getName() String
+    class Arcade {
+        -Game currentGame
+        -ArrayList~GameRecord~ records
+        -ComputerPlayer computer
+        +startNewGame(String, String, String) String
+        +playMove(int) String
+        +filterRecords(String, String) ArrayList~GameRecord~
+        +calculateTotals() ArrayList~PlayerTotals~
     }
+    class Game {
+        -String catsName
+        -String dogsName
+        -String mode
+        -ArrayList~Move~ moves
+        -Board board
+        -String result
+        +tryMove(int) String
+        +getWhoseTurn() String
+        +toRecord() GameRecord
+    }
+    class Board {
+        -String[] squares
+        +place(int, String)
+        +getWinner() String
+        +isFull() boolean
+    }
+    class Move {
+        -String side
+        -int square
+    }
+    class GameRecord {
+        -String catsName
+        -String dogsName
+        -String mode
+        -String result
+        -ArrayList~Move~ moves
+        +matches(String, String) boolean
+        +getResultFor(String) String
+        +boardAfter(int) Board
+    }
+    class PlayerTotals {
+        -String name
+        -int wins
+        -int draws
+        -int losses
+        +addResult(String)
+    }
+    class ComputerPlayer {
+        +chooseSquare(Board) int
+    }
+    class GameStore {
+        +save(Arcade)
+        +load() Arcade
+    }
+    class MainWindow
+    Arcade "1" --> "0..1" Game : current game
+    Arcade "1" --> "*" GameRecord : history
+    Arcade --> ComputerPlayer
+    Arcade ..> PlayerTotals : calculates
+    Game "1" --> "1" Board
+    Game "1" --> "*" Move
+    GameRecord "1" --> "*" Move
+    GameStore ..> Arcade : saves / loads
+    MainWindow --> Arcade : calls methods
 ```
 
 ## Classes
-<!-- One section per class. Model classes never import Swing. -->
-### `ClassName` — model | manager | file store | UI
-**Responsibility:**
+Shared `String` constants live in `Game`: `CATS = "Cats"`, `DOGS = "Dogs"`, `TWO_PLAYERS = "Two Players"`,
+`VS_COMPUTER = "Vs Computer"`, `CATS_WIN = "Cats win"`, `DOGS_WIN = "Dogs win"`, `DRAW = "Draw"`,
+`IN_PROGRESS = "In progress"`, `COMPUTER_NAME = "Computer"`. Squares are numbered `0`–`8` (left to right, top to bottom);
+the UI shows them as 1–9 (D9). All numbers are `int` (no money/decimals in this project).
+
+### `Move` — model
+**Responsibility:** One move: which side claimed which square. Never changes after it is made.
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|
-| | | |
+| side | String | `Game.CATS` or `Game.DOGS` |
+| square | int | 0–8 |
 
 | Method | Purpose |
 |---|---|
-| `ClassName(...)` constructor | |
+| `Move(String side, int square)` constructor | |
+| `getSide()`, `getSquare()` | getters (no setters) |
+| `toString()` | e.g. `"Cats took square 5"` (shows square + 1) |
 
-**CSC110 concepts shown:**
+**CSC110 concepts shown:** class with private fields, constructor, getters, `toString`, immutable object.
+
+### `Board` — model
+**Responsibility:** The 9 squares. Places a piece and checks for a win (8 lines) or a full board. Doesn't know whose turn it is.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| squares | String[] (length 9) | each is `""` (empty), `Game.CATS` or `Game.DOGS` |
+
+| Method | Purpose |
+|---|---|
+| `Board()` constructor | all 9 squares empty |
+| `getSquare(int square)` | what is in a square |
+| `isEmpty(int square)` | true if nobody has taken it |
+| `place(int square, String side)` | puts a side on a square (`Game` checks legality first) |
+| `isFull()` | loop: true if no square is empty |
+| `getWinner()` | `Game.CATS`, `Game.DOGS`, or `""`. Calls `lineWinner` for the 3 rows, 3 columns, 2 diagonals |
+| `private lineWinner(int a, int b, int c)` | the side if all three squares match and aren't empty, else `""` |
+| `getWinningLine()` *(Should feature)* | the 3 winning square numbers, for highlighting |
+
+**CSC110 concepts shown:** arrays, `for` loops, helper methods with parameters/return values, `String.equals`.
+
+### `Game` — model (the current game)
+**Responsibility:** One game being played: the players, the mode, the moves so far and the board. Decides whose turn
+it is, rejects illegal moves, and notices when the game is won or drawn.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| catsName | String | Cats player's name |
+| dogsName | String | Dogs player's name (`"Computer"` in Vs Computer) |
+| mode | String | `TWO_PLAYERS` or `VS_COMPUTER` |
+| moves | ArrayList&lt;Move&gt; | move history, in order |
+| board | Board | the squares right now |
+| result | String | `IN_PROGRESS`, `CATS_WIN`, `DOGS_WIN` or `DRAW` |
+
+| Method | Purpose |
+|---|---|
+| `Game(String catsName, String dogsName, String mode)` constructor | empty board, no moves, `IN_PROGRESS` (names already checked by `Arcade`) |
+| `getWhoseTurn()` | `CATS` if the number of moves is even, else `DOGS` (Cats first, D1) |
+| `getCurrentPlayerName()` | name of the player whose turn it is (for "Cats' turn: Kendra") |
+| `tryMove(int square)` | returns `""` and makes the move, or an error: game over / square not 0–8 / square taken. Then updates `result` |
+| `private updateResult()` | winner → `CATS_WIN`/`DOGS_WIN`; else full board → `DRAW` |
+| `isOver()` | `result` is not `IN_PROGRESS` |
+| `toRecord()` | makes a `GameRecord` from this finished game |
+| getters | `getCatsName`, `getDogsName`, `getMode`, `getMoves`, `getBoard`, `getResult` |
+
+**CSC110 concepts shown:** `ArrayList` of objects, object holding other objects, `static final` constants, `if/else`, `%` (even/odd).
+
+### `GameRecord` — model
+**Responsibility:** A finished game in the history: names, mode, result and full move list. Answers questions for
+filtering, totals and review. Never changes after it is made.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| catsName, dogsName | String | the two players |
+| mode | String | `TWO_PLAYERS` or `VS_COMPUTER` |
+| result | String | `CATS_WIN`, `DOGS_WIN` or `DRAW` |
+| moves | ArrayList&lt;Move&gt; | every move, in order |
+
+| Method | Purpose |
+|---|---|
+| `GameRecord(String catsName, String dogsName, String mode, String result, ArrayList<Move> moves)` | |
+| `hasPlayer(String name)` | true if either name matches, ignoring capitals (D5) |
+| `matches(String name, String mode)` | filter test: blank name = any player, `"All"` = any mode (D6) |
+| `getResultFor(String name)` | `"Win"`, `"Draw"` or `"Loss"` for that player |
+| `boardAfter(int moveCount)` | a new `Board` with the first `moveCount` moves replayed (for Review, D7) |
+| getters | no setters |
+
+**CSC110 concepts shown:** `equalsIgnoreCase`, `for` loop over an `ArrayList`, methods that return objects.
+
+### `PlayerTotals` — model
+**Responsibility:** One player's wins, draws and losses. Always built fresh from the records by `Arcade`, never saved,
+so it can't drift or double-count.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| name | String | first spelling seen in the records (D10) |
+| wins, draws, losses | int | counts |
+
+| Method | Purpose |
+|---|---|
+| `PlayerTotals(String name)` constructor | all counts 0 |
+| `addResult(String outcome)` | adds 1 to wins/draws/losses for `"Win"`/`"Draw"`/`"Loss"` |
+| getters, `toString()` | e.g. `"Kendra: 3 W / 1 D / 2 L"` |
+
+**CSC110 concepts shown:** counters, `if/else if`, small focused class.
+
+### `ComputerPlayer` — model
+**Responsibility:** Chooses the computer's move. Right now that's a random empty square (D3). The "smart computer" stretch goal would go here.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| random | Random | random number maker |
+
+| Method | Purpose |
+|---|---|
+| `ComputerPlayer()` constructor | |
+| `chooseSquare(Board board)` | builds an `ArrayList<Integer>` of empty squares and returns a random one |
+
+**CSC110 concepts shown:** `ArrayList<Integer>`, `Random`, loop + `if`.
+
+### `Arcade` — manager
+**Responsibility:** Owns the current game and the list of game records, and enforces the app-wide rules: valid names,
+starting/restarting, the computer's reply, adding each finished game to the history exactly once, filters and totals.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| currentGame | Game | the game on screen; `null` before the first game |
+| records | ArrayList&lt;GameRecord&gt; | all finished games, oldest first |
+| computer | ComputerPlayer | picks moves in Vs Computer |
+
+| Method | Purpose |
+|---|---|
+| `Arcade()` constructor | no current game, empty history |
+| `Arcade(Game currentGame, ArrayList<GameRecord> records)` | used by `GameStore.load` |
+| `checkNames(String cats, String dogs, String mode)` | `""` or an error: blank, same name, a human named "Computer", contains `\|` (D5, D11) |
+| `startNewGame(String cats, String dogs, String mode)` | trims names, checks them, makes a new `Game` (Dogs = "Computer" in Vs Computer). Throws away an unfinished game (D2); the UI asks "Are you sure?" first |
+| `hasUnfinishedGame()` | true if there is a current game that isn't over (UI uses it to decide whether to ask) |
+| `playMove(int square)` | `game.tryMove`; if the game ended → `finishGame()`; else in Vs Computer → computer moves, check again. Returns the message |
+| `private finishGame()` | `records.add(currentGame.toRecord())`. Only called on the move that ends a game, and `tryMove` refuses moves after that, so each game is recorded **once** |
+| `filterRecords(String name, String mode)` | new list of records where `record.matches(name, mode)` |
+| `calculateTotals()` | loop over records, for both players: find or create their `PlayerTotals`, `addResult` |
+| `private findTotals(ArrayList<PlayerTotals> list, String name)` | the matching entry (ignoring capitals) or `null` |
+| `getCurrentGame()`, `getRecords()` | getters |
+
+**CSC110 concepts shown:** the "manager" pattern, `ArrayList` of objects, building a new filtered list, find-or-create loop, `null` checks, `private` helper methods.
+
+### `GameStore` — file store
+**Responsibility:** Saves the `Arcade` to two text files in `data/` and loads it back. Never shows anything on screen.
+
+| Fields (all private) | Type | Meaning |
+|---|---|---|
+| RECORDS_FILE | String constant | `"data/records.txt"` |
+| CURRENT_FILE | String constant | `"data/current.txt"` |
+
+| Method | Purpose |
+|---|---|
+| `save(Arcade arcade)` | rewrites both files. `current.txt` gets one line if the game is unfinished, otherwise it is left empty |
+| `load()` | returns an `Arcade`. Missing or empty files → empty history / no current game (no crash). Bad lines are skipped |
+| `private recordToLine(GameRecord r)` / `lineToRecord(String line)` | one record ↔ one line |
+| `private movesToText(ArrayList<Move> moves)` / `textToMoves(String text)` | `"4,0,8"` ↔ moves (sides alternate starting with Cats) |
+| `private loadCurrentGame(String line)` | makes a `Game` and **replays** each saved square with `tryMove`, so the board, turn and result are rebuilt by the same rules |
+
+**CSC110 concepts shown:** `String.split`, `Integer.parseInt`, string building in a loop. *BEYOND CSC110:* file reading/writing and `try/catch`, kept in this one class.
+
+### UI classes (Swing) — UI
+To be confirmed after `/ui-prototype`. Each one only calls `Arcade` (or reads what `Arcade` returns) and calls `GameStore.save` after each move (D4).
+
+| Class | Job |
+|---|---|
+| `Main` | entry point: `GameStore.load()`, then opens `MainWindow` |
+| `MainWindow` (extends JFrame) | the main window: board, status line, scoreboard, New Game / Results buttons |
+| `BoardPanel` (extends JPanel) | the 3×3 clickable board in Cats/Dogs colors. Also reused by Review |
+| `SetupDialog` (extends JDialog) | enter names, pick a mode, shows `checkNames` messages |
+| `ResultsPanel` | name box + mode dropdown, the filtered list, the totals table, Review button |
+| `ReviewDialog` | `BoardPanel` + Previous / Next using `record.boardAfter(n)`, plus the text move list |
 
 ## Where the rules live
 | Rule | Class.method |
 |---|---|
-| | |
+| Move only on an empty square, 0–8, while the game isn't over | `Game.tryMove` |
+| Cats first, then sides alternate | `Game.getWhoseTurn` |
+| Win = 3 in a row/column/diagonal | `Board.getWinner` / `Board.lineWinner` |
+| Draw = board full and no winner | `Game.updateResult` (uses `Board.isFull`) |
+| Names: trimmed, not blank, not the same, human not "Computer", no `\|` | `Arcade.checkNames` |
+| Vs Computer: human is Cats, Dogs is "Computer" | `Arcade.startNewGame` |
+| Computer picks a random empty square | `ComputerPlayer.chooseSquare` |
+| Computer replies right after the human's move | `Arcade.playMove` |
+| A finished game is recorded exactly once; abandoned games are never recorded | `Arcade.finishGame` (called only from `playMove`) |
+| Filter by player name AND mode | `GameRecord.matches`, `Arcade.filterRecords` |
+| Totals calculated from records, names matched ignoring capitals | `Arcade.calculateTotals`, `GameRecord.getResultFor` |
+| Missing save file → start fresh | `GameStore.load` |
 
 ## Save file format
-<!-- File name(s) in data/, one record per line, fields separated by | . Show 2-3 example lines. -->
+Two files in `data/` (D11). Squares are `0`–`8`, separated by commas. Sides aren't written down because Cats always move first.
+
+`data/records.txt`: one finished game per line, `catsName|dogsName|mode|result|moves`
 ```
+Kendra|Sam|Two Players|Cats win|0,4,1,8,2
+Sam|Computer|Vs Computer|Dogs win|0,4,8,2,1,6
+Kendra|Sam|Two Players|Draw|4,0,8,2,1,7,6,3,5
 ```
+
+`data/current.txt`: the unfinished game (or empty), `catsName|dogsName|mode|moves`
+```
+Kendra|Computer|Vs Computer|4,0
+```
+A sample `records.txt` ships in the repo so the instructor sees history right away.

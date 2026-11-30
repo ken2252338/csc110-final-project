@@ -42,3 +42,23 @@ Newest at the bottom. Template:
 **Decided:** Reviewing a past game shows an empty board with Previous / Next buttons that replay the moves one at a time, plus a text list of the moves.
 **Why:** Reuses the board drawing and is clear in the demo. Fallback if time runs short: text list only.
 **Other options:** Text list only.
+
+## D8: Model methods report problems by returning a String message
+**Decided:** Methods that can fail (like `tryMove`, `startNewGame`) return `""` when everything is OK, or an error message (e.g. "That square is taken") for the UI to show.
+**Why:** We haven't learned exceptions yet, and keeping the message text in the model means it can be tested.
+**Other options:** Return true/false and ask for the message with a second method.
+
+## D9: Squares are numbered 0–8 in code and in the save file
+**Decided:** Squares are 0–8, left to right and top to bottom, matching the array indexes. The move list on screen adds 1, so people see 1–9.
+**Why:** Arrays start at 0, so this causes fewer off-by-one bugs.
+**Other options:** 1–9 everywhere; row + column.
+
+## D10: Totals show the first spelling of a player's name
+**Decided:** If "Kendra" and "kendra" both appear in the records, their totals are combined and shown under whichever spelling appears first.
+**Why:** It's the simplest find-or-create loop: keep the first `PlayerTotals` made for that name.
+**Other options:** Most recent spelling; all lowercase.
+
+## D11: Two save files, and only the moves are saved
+**Decided:** `data/records.txt` holds one finished game per line and `data/current.txt` holds the unfinished game (empty if there isn't one). Each game is saved as its names, mode, result and move list. The board isn't saved: loading replays the moves. Names can't contain `|`, since that character separates the fields.
+**Why:** One line format per file keeps the load code simple. Rebuilding the board by replaying moves uses the same rules as playing, so a loaded game can't end up in an impossible state.
+**Other options:** One file with `RECORD|`/`CURRENT|` line prefixes; save the board squares too.
