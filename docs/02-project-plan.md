@@ -53,12 +53,13 @@
 - [ ] F12 Player levels 1–5 (games in both modes count), smart computer moves by chance, a Level box with progress bar per human player (D15, D22)
 - [ ] F13 Cat / dog pictures on the squares, green theme, bigger board (D18)
 - [ ] F14 Name suggestions from saved names (editable `JComboBox`, D19)
-- [ ] F15 "You Win!" message that hides itself after 3 seconds (D20)
+- [ ] F15 Game-over messages that hide themselves after 3 seconds: "You Win!", "Draw!" (both modes), "You Lose!" (vs the computer); Play Again flashes while the game is over (D20, D23)
 ### Could (stretch)
-- [ ] Confetti and fade-out on the win message (D20)
+- [ ] Confetti and fade-out on the win message (D20); rain cloud on "You Lose!" (D23)
 - [ ] Play Again swaps sides
 - [ ] Bouncing ball next to the title; sitting cat and dog in the Play tab corner
 - [ ] F16 Coins (+5 per win, +5 per level-up) and Store (Computer's look changeable for free, closed during a game): buy / wear / take off cat & dog avatars (10) and hats (5), hats drawn on avatars, saved in `data/players.txt` (D21)
+- [ ] F17 Save Game / Resume Game: pause one game (same players, moves and looks), resume it from the Menu or the Resume Game button; Store locked while a game is saved; `data/saved.txt` (D23)
 
 ## Build order
 <!-- Models + rules first, then UI wiring, then save/load, then polish. -->
@@ -71,7 +72,7 @@
 | Thu Dec 3 – Fri Dec 4 | F9 totals (+ tests), F7 results list + filters (+ test) | ☐ |
 | Sat Dec 5 – Sun Dec 6 | F10 save & load (+ round-trip test), sample data; F8 review | ☐ |
 | Sun Dec 6 – Mon Dec 7 | Should items, only once every Must item works: F12 levels (+ tests), F14 suggestions (+ test), F13 pictures, F15 win message | ☐ |
-| Mon Dec 7 | **Feature freeze.** Run the full checklist below. Should items only if all Must items pass | ☐ |
+| Mon Dec 7 | **Feature freeze.** Run the full checklist below. Should items only if all Must items pass. Could items (F16 Store, F17 Save Game, confetti/rain) only if time is left | ☐ |
 | Dec 7 – Dec 9 | Bug fixes, fresh-download test, write-up, concept map, slides, demo practice | ☐ |
 
 ## Risks
