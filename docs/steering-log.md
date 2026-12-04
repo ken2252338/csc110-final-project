@@ -171,3 +171,14 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** The save files in `data/` show exactly what the game did, which makes them a way to
   check a test. The Store stays locked until a game is finished, so the purchase couldn't happen before that.
 - **Next:** Study guide for every class, then /final-writeup (concept map + write-up), then /demo-prep.
+
+## 2026-12-04 — Study guide for the model classes
+- **Goal:** Be able to explain every model class for the demo Q&A and write-up.
+- **What I asked for:** "Make my study guide" (the next step from my last log entry).
+- **How I steered / corrected Claude:**
+  - Claude offered all 24 classes or the model classes only; I chose the 11 model classes
+    to save usage, leaving the UI classes for later if needed.
+  - Partway through, I asked what else is left before the deadline, and Claude listed the
+    remaining deliverables (concept map, write-up, demo script, slides PDF, final tag).
+- **What I learned:** Totals are calculated from the game records, not saved.
+- **Next:** /final-writeup (concept map + write-up), then /demo-prep and slides. Due Wed Dec 9.
