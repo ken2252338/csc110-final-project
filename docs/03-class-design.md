@@ -123,9 +123,9 @@ the board shows no numbers, the Review move list shows 1–9 (D9, D18). All numb
 | `isEmpty(int square)` | true if nobody has taken it |
 | `place(int square, String side)` | puts a side on a square (`Game` checks legality first) |
 | `isFull()` | loop: true if no square is empty |
-| `getWinner()` | `Game.CATS`, `Game.DOGS`, or `""`. Calls `lineWinner` for the 3 rows, 3 columns, 2 diagonals |
+| `getWinner()` | `Game.CATS`, `Game.DOGS`, or `""`: the side on the winning line from `getWinningLine()` |
 | `private lineWinner(int a, int b, int c)` | the side if all three squares match and aren't empty, else `""` |
-| `getWinningLine()` *(Should feature)* | the 3 winning square numbers, for highlighting |
+| `getWinningLine()` | loops over the 8 lines (3 rows, 3 columns, 2 diagonals) with `lineWinner`; the 3 winning square numbers, or `null`. Also used for highlighting |
 | `copy()` | a new `Board` with the same squares (lets the computer "try" a move without changing the real board) |
 
 **CSC110 concepts shown:** arrays, `for` loops, helper methods with parameters/return values, `String.equals`.
@@ -151,7 +151,7 @@ it is, rejects illegal moves, and notices when the game is won or drawn.
 | `tryMove(int square)` | returns `""` and makes the move, or an error: game over / square not 0–8 / square taken. Then updates `result` |
 | `private updateResult()` | winner → `CATS_WIN`/`DOGS_WIN`; else full board → `DRAW` |
 | `isOver()` | `result` is not `IN_PROGRESS` |
-| `toRecord()` | makes a `GameRecord` from this finished game |
+| `toRecord()` | makes a `GameRecord` from this finished game (added with F6) |
 | getters | `getCatsName`, `getDogsName`, `getMode`, `getMoves`, `getBoard`, `getResult` |
 
 **CSC110 concepts shown:** `ArrayList` of objects, object holding other objects, `static final` constants, `if/else`, `%` (even/odd).

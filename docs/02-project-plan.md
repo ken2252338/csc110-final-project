@@ -36,7 +36,7 @@
 
 ## Features by priority
 ### Must (needed for requirements)
-- [ ] F1 Board & rules: legal-move check, whose turn, win check (8 lines), draw check
+- [x] F1 Board & rules: legal-move check, whose turn, win check (8 lines), draw check
 - [ ] F2 Play screen: 3×3 clickable board in Cats/Dogs colors, "Cats turn: Kendra" status, win/draw message
 - [ ] F3 New-game setup (Menu): step 1 choose mode, step 2 enter names, and in Vs Computer choose Cats or Dogs (D13)
 - [ ] F4 Computer opponent: random legal move right after the human moves

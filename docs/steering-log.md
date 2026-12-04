@@ -128,3 +128,10 @@ You'll use these in your write-up and slides. Template:
   - I spotted that the Husky still blended in on the new background.
 - **What I learned:** A new button like Save Game changes the class design (`Arcade.savedGame`, `data/saved.txt`), not just the screen, so it goes into decisions.md (D23).
 - **Next:** Stop changing the prototype and start the Java app with `/build-feature` F1 (board & rules + tests).
+
+## 2026-12-04 — F1 Board & rules
+- **Goal:** Start the Java app with the game rules (no window yet).
+- **What I asked for:** I asked Claude what the next steps were. It gave me a squeezed schedule for the 3 days before feature freeze. I then started F1 with `/build-feature` and approved Claude's mini-plan with "go".
+- **How I steered / corrected Claude:** No corrections this time. I approved the plan as written, including leaving `toRecord()` until F6.
+- **What I learned:** Writing the tests first and watching them fail shows that they really test something. `Game` decides whose turn it is from the number of moves (even = Cats).
+- **Next:** F2 play screen + F3 New Game setup, so two people can play a full game.
