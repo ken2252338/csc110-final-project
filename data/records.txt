@@ -1,0 +1,16 @@
+Kendra|Sam|Two Players|Cats win|0,4,1,8,2
+Sam|Computer|Vs Computer|Dogs win|0,4,8,2,1,6
+Kendra|Sam|Two Players|Draw|4,0,8,2,1,7,6,3,5
+Priya|Kendra|Two Players|Dogs win|0,4,1,2,8,6
+Kendra|Computer|Vs Computer|Cats win|4,0,2,6,3,8,5
+Marcus|Priya|Two Players|Cats win|6,0,7,1,8
+Priya|Computer|Vs Computer|Draw|4,0,2,6,3,5,1,7,8
+Kendra|Computer|Vs Computer|Cats win|4,5,1,7,2,0,6
+Kendra|Computer|Vs Computer|Cats win|4,0,2,1,6
+Kendra|Computer|Vs Computer|Cats win|4,3,5,1,2,6,8
+Kendra|Priya|Two Players|Cats win|4,3,6,0,2
+Kendra|Computer|Vs Computer|Dogs win|4,7,1,2,5,8,0,6
+Kendra|Computer|Vs Computer|Cats win|4,3,1,7,2,0,6
+Kendra|Computer|Vs Computer|Cats win|4,0,5,2,3
+Kendra|Computer|Vs Computer|Cats win|4,7,5,2,3
+Kendra|Computer|Vs Computer|Cats win|4,2,7,8,1

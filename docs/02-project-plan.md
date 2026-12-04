@@ -37,29 +37,29 @@
 ## Features by priority
 ### Must (needed for requirements)
 - [x] F1 Board & rules: legal-move check, whose turn, win check (8 lines), draw check
-- [ ] F2 Play screen: 3×3 clickable board in Cats/Dogs colors, "Cats turn: Kendra" status, win/draw message
-- [ ] F3 New-game setup (Menu): step 1 choose mode, step 2 enter names, and in Vs Computer choose Cats or Dogs (D13)
-- [ ] F4 Computer opponent: random legal move right after the human moves
-- [ ] F5 Menu + Play Again, with "Are you sure?" if the current game is unfinished (D14)
-- [ ] F6 Game records: names, mode, result, move list, added once when a game ends
-- [ ] F7 Statistics → Game Results list with player-name + mode filters (D17)
-- [ ] F8 Review a past game: step through moves with Previous / Next, plus text move list (Close only, board not clickable)
-- [ ] F9 Statistics → Player Totals: wins / draws / losses per player, separately per mode (D16)
-- [ ] F10 Save & load: current game (names, mode, moves so far) and all game records; sample data file in `data/`
-- [ ] F11 Input checks with clear messages: taken square, blank / duplicate / "Computer" name, move after game over
+- [x] F2 Play screen: 3×3 clickable board in Cats/Dogs colors, "Cats turn: Kendra" status, win/draw message
+- [x] F3 New-game setup (Menu): step 1 choose mode, step 2 enter names, and in Vs Computer choose Cats or Dogs (D13)
+- [x] F4 Computer opponent: random legal move right after the human moves
+- [x] F5 Menu + Play Again, with "Are you sure?" if the current game is unfinished (D14)
+- [x] F6 Game records: names, mode, result, move list, added once when a game ends
+- [x] F7 Statistics → Game Results list with player-name + mode filters (D17)
+- [x] F8 Review a past game: step through moves with Previous / Next, plus text move list (Close only, board not clickable)
+- [x] F9 Statistics → Player Totals: wins / draws / losses per player, separately per mode (D16)
+- [x] F10 Save & load: current game (names, mode, moves so far) and all game records; sample data file in `data/`
+- [x] F11 Input checks with clear messages: taken square, blank / duplicate / "Computer" name, move after game over
 ### Should (makes it good)
-- [ ] Highlight the three winning squares
-- [ ] Scoreboard (totals for the current mode) always visible on the main screen
-- [ ] F12 Player levels 1–5 (games in both modes count), smart computer moves by chance, a Level box with progress bar per human player (D15, D22)
-- [ ] F13 Cat / dog pictures on the squares, green theme, bigger board (D18)
-- [ ] F14 Name suggestions from saved names (editable `JComboBox`, D19)
-- [ ] F15 Game-over messages that hide themselves after 3 seconds: "You Win!", "Draw!" (both modes), "You Lose!" (vs the computer); Play Again flashes while the game is over (D20, D23)
+- [x] Highlight the three winning squares
+- [x] Scoreboard (totals for the current mode) always visible on the main screen
+- [x] F12 Player levels 1–5 (games in both modes count), smart computer moves by chance, a Level box with progress bar per human player (D15, D22)
+- [x] F13 Cat / dog pictures on the squares, green theme, bigger board (D18)
+- [x] F14 Name suggestions from saved names (editable `JComboBox`, D19)
+- [x] F15 Game-over messages that hide themselves after 3 seconds: "You Win!", "Draw!" (both modes), "You Lose!" (vs the computer); Play Again flashes while the game is over (D20, D23)
 ### Could (stretch)
-- [ ] Confetti and fade-out on the win message (D20); rain cloud on "You Lose!" (D23)
+- [x] Confetti and fade-out on the win message (D20); rain cloud on "You Lose!" (D23)
 - [ ] Play Again swaps sides
-- [ ] Bouncing ball next to the title; sitting cat and dog in the Play tab corner
-- [ ] F16 Coins (+5 per win, +5 per level-up) and Store (Computer's look changeable for free, closed during a game): buy / wear / take off cat & dog avatars (10) and hats (5), hats drawn on avatars, saved in `data/players.txt` (D21)
-- [ ] F17 Save Game / Resume Game: pause one game (same players, moves and looks), resume it from the Menu or the Resume Game button; Store locked while a game is saved; `data/saved.txt` (D23)
+- [x] Bouncing ball next to the title; sitting cat and dog in the Play tab corner
+- [x] F16 Coins (+5 per win, +5 per level-up) and Store (Computer's look changeable for free, closed during a game): buy / wear / take off cat & dog avatars (10) and hats (5), hats drawn on avatars, saved in `data/players.txt` (D21)
+- [x] F17 Save Game / Resume Game: pause one game (same players, moves and looks), resume it from the Menu or the Resume Game button; Store locked while a game is saved; `data/saved.txt` (D23)
 
 ## Build order
 <!-- Models + rules first, then UI wiring, then save/load, then polish. -->

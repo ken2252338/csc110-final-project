@@ -287,16 +287,19 @@ starting/restarting, the computer's reply, adding each finished game to the hist
 | `saveGame()` | `""` or an error: no game in progress / no moves yet / computer's turn. Moves `currentGame` into `savedGame` (replacing any older one) and sets `currentGame` to `null` (D23) |
 | `resumeSavedGame()` | `""` or "no saved game". Moves `savedGame` back to `currentGame` with the same players and moves |
 | `hasSavedGame()` | true if `savedGame` isn't `null` (the Menu dialog shows Resume; the Store stays locked) |
-| `hasUnfinishedGame()` | true if there is a current game that isn't over (UI uses it to decide whether to ask) |
-| `playMove(int square)` | `game.tryMove`; if the game ended → `finishGame()`; else if it's now the computer's side's turn → `computer.chooseSquare(board, computerSide, calculateLevel(humanName).getLevel())`, check again. Returns the message |
+| `hasUnfinishedGame()` | true if there is a current game that isn't over **and has at least one move** (UI uses it to decide whether to ask "Are you sure?") |
+| `isGameInProgress()` | a game is on the board and not over (the Store is locked then) |
+| `playMove(int square)` | the human's move: refused while it's the computer's turn; otherwise `moveAndRecord`. Returns the message (D25) |
+| `isComputersTurn()` / `playComputerMove()` | in Vs Computer: is it the computer side's turn? Then `computer.chooseSquare(board, computerSide, calculateLevel(humanName).getLevel())` and `moveAndRecord` it. `MainWindow` calls this 0.5 s after the human's move (D25) |
 | `private getHumanName()` | in Vs Computer, the name that isn't "Computer" |
-| `private finishGame()` | `records.add(currentGame.toRecord())`. Only called on the move that ends a game, and `tryMove` refuses moves after that, so each game is recorded **once** |
+| `private moveAndRecord(int square)` | `tryMove`; if that move ended the game, `records.add(currentGame.toRecord())`. `tryMove` refuses moves after the end, so each game is recorded **once** |
+| `addSampleRecords()` | adds the 7 prototype sample games (the "Load sample games" button) |
+| `shopperNames()`, `itemsOf(type, side)`, `findItem(id)`, `owns(name, item)` | Store helpers |
 | `filterRecords(String name, String mode)` | new list of records where `record.matches(name, mode)` |
 | `calculateTotals(String mode)` | loop over records **of that mode only** (D16), for both players: find or create their `PlayerTotals`, `addResult` |
 | `calculateLevel(String name)` | new `PlayerLevel`; loop over records in order, for each record (any mode, D22) that `hasPlayer(name)`: `addResult(record.getResultFor(name))` |
 | `findProfile(String name)` | find-or-create the `PlayerProfile` for that name (ignoring capitals). "Computer" has one too: it owns everything for free, so players can change its look (D21) |
 | `getCoins(String name)` | `5 × wins` (from records, any mode) `+ 5 × (calculateLevel(name).getLevel() − 1)` − prices of that profile's items |
-| `leveledUp(String name, int levelBefore)` | true if `calculateLevel(name).getLevel() > levelBefore` (the UI shows "Level Up!") |
 | `buy(String name, String itemId)` | `""` or an error: no such item, the computer, already owned, not enough coins. Then adds the item to **that** profile only |
 | `wear(String name, String itemId)` / `takeOff(...)` | `""` or "doesn't own it yet". Taking off an avatar goes back to the free default |
 | `knownNames()` | every player name in the records once (first spelling, ignoring capitals), not "Computer". For the name suggestions (D19) |
@@ -306,33 +309,40 @@ starting/restarting, the computer's reply, adding each finished game to the hist
 **CSC110 concepts shown:** the "manager" pattern, `ArrayList` of objects, building a new filtered list, find-or-create loop, `null` checks, `private` helper methods.
 
 ### `GameStore` — file store
-**Responsibility:** Saves the `Arcade` to two text files in `data/` and loads it back. Never shows anything on screen.
+**Responsibility:** Saves the `Arcade` to four text files (`records.txt`, `current.txt`, `saved.txt`, `players.txt`) and loads it back. Never shows anything on screen.
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|
-| RECORDS_FILE | String constant | `"data/records.txt"` |
-| CURRENT_FILE | String constant | `"data/current.txt"` |
+| folder | String | `"data"` in the app; tests use a folder inside `out/` so they never touch real saves (D26) |
 
 | Method | Purpose |
 |---|---|
+| `GameStore(String folder)` | |
 | `save(Arcade arcade)` | rewrites the files. `current.txt` gets one line if the game is unfinished, otherwise it is left empty; `saved.txt` the same for the saved game (D23) |
 | `load()` | returns an `Arcade`. Missing or empty files → empty history / no current game (no crash). Bad lines are skipped |
-| `private recordToLine(GameRecord r)` / `lineToRecord(String line)` | one record ↔ one line |
+| `private lineToRecord(String line)` / `lineToProfile(String line)` | one line → a record / a Store profile (`null` if the line is broken) |
 | `private movesToText(ArrayList<Move> moves)` / `textToMoves(String text)` | `"4,0,8"` ↔ moves (sides alternate starting with Cats) |
-| `private loadCurrentGame(String line)` | makes a `Game` and **replays** each saved square with `tryMove`, so the board, turn and result are rebuilt by the same rules |
+| `private lineToGame(String line)` | makes a `Game` and **replays** each saved square with `tryMove`, so the board, turn and result are rebuilt by the same rules (used for `current.txt` and `saved.txt`) |
 
 **CSC110 concepts shown:** `String.split`, `Integer.parseInt`, string building in a loop. *BEYOND CSC110:* file reading/writing and `try/catch`, kept in this one class.
 
 ### UI classes (Swing) — UI
-Confirmed by the prototype (`docs/04-ui-prototype.md`). Each one only calls `Arcade` (or reads what `Arcade` returns) and calls `GameStore.save` after each move (D4). Theme colors are `Color` constants in one UI class (`MainWindow`), never in the model.
+Confirmed by the prototype (`docs/04-ui-prototype.md`). Each one only calls `Arcade` (or reads what `Arcade` returns); `MainWindow.saveAll()` calls `GameStore.save` after every change (D4). Theme colors are `Color` constants in one UI class (`Theme`), never in the model.
 
 | Class | Job |
 |---|---|
-| `Main` | entry point: `GameStore.load()`, then opens `MainWindow`, which pops up the New Game dialog on start (Cancel keeps a saved unfinished game) |
-| `MainWindow` (extends JFrame) | `JTabbedPane` with Play and Statistics tabs, **Menu** button top right. Play tab: big board, status line, a **Level** box at the top of the side panel for each human player (name, "Level N", `JProgressBar`; two boxes in Two Players, D22), Game box with **Play Again** (flashes while the game is over) and **Save Game** (D23), scoreboard for the current mode, a game-over message hidden after 3 s by a `Timer`: "You Win!" (confetti), "Draw!" (plain), "You Lose!" (rain cloud) |
-| `BoardPanel` (extends JPanel) | the 3×3 board of `JButton`s showing `cat.png` / `dog.png` from `images/` (empty = blank). Clickable on Play; `setEnabled(false)` in Review |
-| `SetupDialog` (extends JDialog) | step 1: Two Players / Vs Computer buttons. Step 2: names as editable `JComboBox`es filled from `knownNames()`, Cats/Dogs choice in Vs Computer (computer's box locks to "Computer"), the player's level, `checkNames` messages, Back / Start / Cancel |
-| `StatisticsPanel` (extends JPanel) | inner `JTabbedPane`: **Game Results** (name box + mode dropdown, filtered list, Review button) and **Player Totals** (one table per mode from `calculateTotals(mode)`) |
+| `Main` | entry point: `GameStore.load()`, then opens `MainWindow` and pops up the New Game dialog (Cancel keeps a saved unfinished game) |
+| `MainWindow` (extends JFrame) | title, our own Play / Statistics / Store tab buttons (a `CardLayout` shows one page), **Menu** button top right. Store lock + fading note, "Are you sure?" (`JOptionPane`), computer move after a 0.5 s `Timer` (D25), game-over pop-ups and "Level Up!", saving |
+| `PlayPanel` (extends JPanel) | the Play tab: status line, board, error line, a **Level** box per human player (`JProgressBar`, D22), Game box with **Play Again** (flashes while the game is over) and **Save Game / Resume Game** (D23), Scoreboard + coins, sitting pets |
+| `BoardPanel` (extends JPanel) | the 3×3 board of `JButton`s showing each side's avatar (with hat) from `Pictures`; gold outline on the winning line. Clickable on Play; disabled (but in full color) in Review |
+| `SetupDialog` (extends JDialog) | "unfinished game" note; step 1: Resume saved game, Two Players / Vs Computer, Go to Store, Cancel. Step 2: "You play as", names as editable `JComboBox`es filled from `knownNames()` (computer's box locks to "Computer"), level note, `checkNames` messages, < Back / Start / Cancel |
+| `StatisticsPanel` (extends JPanel) | inner tabs: **Game Results** (name box filters as you type + mode dropdown + Clear, table, Review selected game, Load sample games) and **Player Totals** (one table per mode from `calculateTotals(mode)`), sitting pets |
+| `StorePanel` (extends JPanel) | the Store tab: "Who's shopping?", coins, As Cats / As Dogs previews, Dogs / Cats / Hats cards with Buy / Wear / Take off |
+| `TitlePanel` (extends JPanel) | "Tic-Tac-Toe" with paw pictures for the hyphens and the bouncing ball (a `Timer`) |
+| `PetsPanel` (extends JPanel) | the sitting cat and dog wearing the current players' looks |
+| `Overlay` (extends JComponent) | the window's glass pane: "You Win!" + confetti, "Draw!", "You Lose!" + rain cloud (gone after 3 s), and red notes that fade after 4.5 s |
+| `Theme` | the prototype's colors and font, and helpers for styled buttons, tabs and boxes |
+| `Pictures` | loads `images/*.png` (made from the prototype's drawings, D24) and builds avatar + hat, sitting pet, and tile pictures |
 | `ReviewDialog` (extends JDialog) | `BoardPanel` (not clickable) + Previous / Next using `record.boardAfter(n)`, the text move list, Close. The window ✕ does nothing (`DO_NOTHING_ON_CLOSE`) |
 
 ## Where the rules live
@@ -349,8 +359,8 @@ Confirmed by the prototype (`docs/04-ui-prototype.md`). Each one only calls `Arc
 | Play Again keeps the same names, sides and mode | `Arcade.playAgain` |
 | Name suggestions: saved names, once each, not "Computer" | `Arcade.knownNames` |
 | Computer moves first if it is Cats | `Arcade.startNewGame` |
-| Computer replies right after the human's move | `Arcade.playMove` |
-| A finished game is recorded exactly once; abandoned games are never recorded | `Arcade.finishGame` (called only from `playMove`) |
+| Computer replies right after the human's move | `Arcade.playComputerMove` (MainWindow calls it 0.5 s later) |
+| A finished game is recorded exactly once; abandoned games are never recorded | `Arcade.moveAndRecord` (records only on the move that ends the game) |
 | Filter by player name AND mode | `GameRecord.matches`, `Arcade.filterRecords` |
 | Totals calculated from records, per mode, names matched ignoring capitals | `Arcade.calculateTotals(mode)`, `GameRecord.getResultFor` |
 | Missing save file → start fresh | `GameStore.load` |
@@ -374,7 +384,7 @@ replaying the moves, just like `current.txt`. Looks come from `players.txt`, and
 
 A sample `records.txt` ships in the repo so the instructor sees history right away.
 Computer levels and totals are **not** saved: both are recalculated from `records.txt` (D15, D16), so the format is unchanged.
-Pictures: `images/cat.png`, `images/dog.png` (D18).
+Pictures: `images/face_<id>.png`, `hat_<id>.png`, `body_<id>.png`, `paw.png`, `cloud.png`, made from the prototype's drawings (D18, D24).
 
 `data/players.txt` *(Could F16, D21)*: one profile per line, `name|ownedItemIds|catAvatarId|dogAvatarId|hatId`. Coins are not saved (calculated). A player with no line gets the defaults, so older saves load fine.
 ```

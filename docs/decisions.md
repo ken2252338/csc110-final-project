@@ -126,3 +126,17 @@ Newest at the bottom. Template:
 **Why:** The student wants to pause a game and come back to it, and clearer feedback when a game ends.
 **Other options:** Several saved games in a list (more to build); a Resume button on the Play tab (the student chose the Menu dialog); letting the Store open while a game is saved (rejected by the student).
 **Update:** While a game is saved and no other game is being played, the Save Game button reads **Resume Game** and opens the same Menu popup with "Resume saved game". Store pictures sit on a deep sage square (`#5f7d68`) so white, gray and black items stand out.
+
+## D24: The prototype's own drawings are the game's pictures
+**Decided:** The prototype draws every picture in SVG code (10 avatars, 5 hats, the sitting bodies, the paw, the rain cloud). Chrome was used once to turn exactly those drawings into PNG files in `images/` (`face_<id>.png`, `hat_<id>.png`, `body_<id>.png`, `paw.png`, `cloud.png`). Java puts them together the same way the prototype did (`Pictures.drawAvatar`: face shrunk to 80% under a hat; sitting pet = body + head). The bouncing ball uses 61 points measured along the prototype's bounce path (`TitlePanel.BALL_X/BALL_Y`).
+**Why:** The student wants the game to look like their prototype, with their own art and no replacements. Swing can't show SVG without an outside library, and libraries aren't allowed.
+**Other options:** Redraw the art in Java code (it would not be the student's art); add an SVG library (against the rules).
+
+## D25: The computer's move is a separate Arcade method, played half a second later
+**Decided:** `Arcade.playMove` plays only the human's move. `Arcade.isComputersTurn()` / `playComputerMove()` play the computer's reply, and `MainWindow` calls them from a 0.5-second `Timer`, like the prototype. `playMove` refuses clicks while it's the computer's turn.
+**Why:** The prototype shows the human's piece first, then the computer "thinks". The rule (which square, when) still lives in the model and is tested.
+
+## D26: Build every planned feature (Must, Should and Could) to match the prototype
+**Decided:** At the student's request, after F2/F3 the rest of the plan was built in one go: all Must and Should features, and the Could features shown in the prototype (Store with coins, Save Game, confetti / rain cloud, sitting pets, bouncing ball, "Load sample games" button). `GameStore` takes a folder name (`"data"` in the app) so the save/load test uses its own folder and never touches real saves. Extra UI classes: `Theme` (colors/fonts), `Pictures`, `TitlePanel`, `PetsPanel`, `PlayPanel`, `StorePanel`, `Overlay` (pop-ups and fading notes drawn on the window's glass pane).
+**Why:** The student asked for a finished game that looks and works like the prototype, without stopping for approval at each feature.
+**Not copied exactly:** dialog title bars are normal Windows title bars (not the prototype's green ones). Name boxes filter their drop-down list as you type (only saved names starting with the typed letters), and a name typed without picking is still matched to the saved name ignoring capitals (`Arcade.startNewGame`). Whole names only: "Sam" never turns into "Samantha".

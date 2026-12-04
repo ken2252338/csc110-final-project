@@ -78,6 +78,12 @@ public class Game {
         return !result.equals(IN_PROGRESS);
     }
 
+    // A history record of this finished game. The move list is copied so the record never changes.
+    public GameRecord toRecord() {
+        ArrayList<Move> movesCopy = new ArrayList<Move>(moves);
+        return new GameRecord(catsName, dogsName, mode, result, movesCopy);
+    }
+
     public String getCatsName() {
         return catsName;
     }

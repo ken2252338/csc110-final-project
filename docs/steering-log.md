@@ -135,3 +135,24 @@ You'll use these in your write-up and slides. Template:
 - **How I steered / corrected Claude:** No corrections this time. I approved the plan as written, including leaving `toRecord()` until F6.
 - **What I learned:** Writing the tests first and watching them fail shows that they really test something. `Game` decides whose turn it is from the number of moves (even = Cats).
 - **Next:** F2 play screen + F3 New Game setup, so two people can play a full game.
+
+## 2026-12-04 — F2–F17: the full game, built to match the prototype
+- **Goal:** Turn the rules from F1 into the whole playable game, looking and working like my HTML prototype.
+- **What I asked for:**
+  - F2 play screen + F3 setup (approved Claude's mini-plan with "go"), then had Claude open the game.
+  - Then: build every remaining feature in the plan, run the tests after each one, keep the code CSC110-level,
+    only stop to ask when really necessary, and give me one final manual test checklist.
+  - While Claude was working: make the game match my prototype as closely as possible, with my own
+    pictures (avatars, hats, pets, backgrounds, pop-ups), never plain text, emojis or generic replacements,
+    and every button working. If any images were missing, tell me which files you need.
+- **How I steered / corrected Claude:**
+  - I changed the plan from "one feature per chat" to "build everything, stop only when necessary".
+  - I insisted on my original art. Claude found it was SVG code inside the prototype and converted
+    those exact drawings to PNGs instead of redrawing them (D24).
+  - After playing, I asked for 4 fixes: no "Cat"/"Dog" hover labels on the board, small red
+    "Not Enough Coins" under an item I can't afford, no little white "..." box after Save Game, and name
+    suggestions that match what I type, with a typed name still joined to the saved name.
+  - I chose to ship my own test games and Store purchases as the sample data in `data/`.
+- **What I learned:** BoardPanel only shows the board and passes clicks on; the rules live in the model
+  (Arcade → Game.tryMove), which is why they can be tested without the window.
+- **Next:** Run the full manual checklist, use /explain-it on Arcade, PlayPanel and MainWindow, then /final-writeup.

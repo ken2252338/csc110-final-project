@@ -1,21 +1,16 @@
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 
-// Entry point for the app. Right now it just opens a window to prove your setup works.
-// Claude will replace this with your real app during your first /build-feature.
+// Entry point: loads the saved games from data/, opens the main window,
+// and pops up the New Game dialog (Cancel keeps an unfinished saved game).
 public class Main {
     public static void main(String[] args) {
+        GameStore store = new GameStore("data");
+        Arcade arcade = store.load();
         // BEYOND CSC110: Swing windows must be created on the "event thread"; invokeLater does that.
         SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("CSC110 Final Project");
-            JLabel label = new JLabel("Setup works! Java + Swing are ready.", SwingConstants.CENTER);
-            frame.add(label);
-            frame.setSize(420, 160);
-            frame.setLocationRelativeTo(null);
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setVisible(true);
+            MainWindow window = new MainWindow(arcade, store);
+            window.setVisible(true);
+            window.openSetup();
         });
     }
 }
