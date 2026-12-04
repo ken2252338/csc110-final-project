@@ -88,18 +88,23 @@
 <!-- These are also demo steps and how the instructor tests. -->
 | # | Do this | Expect this | Pass? |
 |---|---|---|---|
-| 1 | Start a Two Players game; Cats play top row (Dogs play elsewhere) | Turns alternate Cats/Dogs; "Cats win!" after the 3rd Cat in the row | ☐ |
-| 2 | Win on a column, then on a diagonal | Win detected each time | ☐ |
-| 3 | Fill the board with no three in a row | "It's a draw" | ☐ |
-| 4 | Click a square that's already taken | Message "That square is taken"; turn doesn't change | ☐ |
-| 5 | Click a square after the game is over | Message that the game is over; board doesn't change | ☐ |
-| 6 | Start a game with a blank name, then with two identical names, then with the name "Computer" | Each one is rejected with a clear message | ☐ |
-| 7 | Start a Vs Computer game as Cats and make a move; then start one as Dogs | As Cats: Computer (Dogs) answers on an empty square. As Dogs: Computer (Cats) moves first | ☐ |
-| 8 | Finish 2 games, then click New Game | Board clears; both games still in the results list | ☐ |
-| 9 | Click New Game mid-game, confirm | Game is thrown away; results list and totals unchanged | ☐ |
-| 10 | Open results; filter by a player name, then by mode, then both | Only matching games are shown | ☐ |
-| 11 | Pick a game and click Review; press Next / Previous | Moves replay in order on the board; move list matches | ☐ |
-| 12 | Check totals after a known set of games | Wins/draws/losses match by hand; each game counted once | ☐ |
-| 13 | Play 2 moves, close the app, reopen | Same board, same names, same player's turn; history still there | ☐ |
-| 14 | Delete/rename the save file, start the app | App starts with empty history, no crash | ☐ |
-| 15 | Fresh download of the repo, run `bash run.sh` | Compiles and opens with the sample data | ☐ |
+| 1 | Start a Two Players game; Cats play top row (Dogs play elsewhere) | Turns alternate Cats/Dogs; "Cats win!" after the 3rd Cat in the row | ✅ Dec 4 |
+| 2 | Win on a column, then on a diagonal | Win detected each time | ✅ Dec 4 |
+| 3 | Fill the board with no three in a row | "It's a draw" | ✅ Dec 4 |
+| 4 | Click a square that's already taken | Message "That square is taken"; turn doesn't change | ✅ Dec 4 |
+| 5 | Click a square after the game is over | Message that the game is over; board doesn't change | ✅ Dec 4 |
+| 6 | Start a game with a blank name, then with two identical names, then with the name "Computer" | Each one is rejected with a clear message | ✅ Dec 4 |
+| 7 | Start a Vs Computer game as Cats and make a move; then start one as Dogs | As Cats: Computer (Dogs) answers on an empty square. As Dogs: Computer (Cats) moves first | ✅ Dec 4 |
+| 8 | Finish 2 games, then click New Game | Board clears; both games still in the results list | ✅ Dec 4 |
+| 9 | Click New Game mid-game, confirm | Game is thrown away; results list and totals unchanged | ✅ Dec 4 |
+| 10 | Open results; filter by a player name, then by mode, then both | Only matching games are shown | ✅ Dec 4 |
+| 11 | Pick a game and click Review; press Next / Previous | Moves replay in order on the board; move list matches | ✅ Dec 4 |
+| 12 | Check totals after a known set of games | Wins/draws/losses match by hand; each game counted once | ✅ Dec 4 |
+| 13 | Play 2 moves, close the app, reopen | Same board, same names, same player's turn; history still there | ✅ Dec 4 |
+| 14 | Delete/rename the save file, start the app | App starts with empty history, no crash | ✅ Dec 4 |
+| 15 | Fresh download of the repo, run `bash run.sh` | Compiles and opens with the sample data | ✅ Dec 4 |
+
+**Manual test run, Dec 4:** all 15 rows above passed, plus the extra checks for the Should/Could features:
+title and bouncing ball, game-over pop-ups (win confetti, Draw!, You Lose! rain cloud), Save Game / Resume,
+Store locked during a game and while a game is saved, Store buy / Not Enough Coins / wear / take off with looks shown in the next game,
+and a "Level Up!" pop-up. The fresh clone (row 15) passed all 23 automated tests.

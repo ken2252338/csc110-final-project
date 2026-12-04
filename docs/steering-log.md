@@ -156,3 +156,18 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** BoardPanel only shows the board and passes clicks on; the rules live in the model
   (Arcade → Game.tryMove), which is why they can be tested without the window.
 - **Next:** Run the full manual checklist, use /explain-it on Arcade, PlayPanel and MainWindow, then /final-writeup.
+
+## 2026-12-04 — Manual testing (20 steps) and requirements check
+- **Goal:** Prove the finished game works before feature freeze, and check it against the assignment.
+- **What I asked for:** Guide me step by step: run the automated tests, then walk me through the 20 manual
+  tests one at a time and record Pass/Fail, then check the requirements, the fresh clone, and the submission files.
+  I said not to add features or make big changes unless something was broken.
+- **How I steered / corrected Claude:**
+  - I set the pace: one test at a time, with me reporting each result.
+  - When Claude's check of the save files didn't match my report for the Store test, I went back,
+    finished the game and redid the purchase, and the save file then showed it.
+  - I ran the fresh-download clone myself after Claude's own clone command was blocked.
+  - I chose to ship the sample data without the unfinished test game.
+- **What I learned:** The save files in `data/` show exactly what the game did, which makes them a way to
+  check a test. The Store stays locked until a game is finished, so the purchase couldn't happen before that.
+- **Next:** Study guide for every class, then /final-writeup (concept map + write-up), then /demo-prep.
