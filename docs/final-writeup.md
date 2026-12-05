@@ -68,10 +68,12 @@ Requires Java 21 or newer. No other installs.
 | `GameStoreTest` | `saveThenLoadKeepsHistoryCurrentGameAndStore`, `missingFilesStartFresh` | Save/load round trip; missing files |
 | `SetupCheckTest` | `junitRuns` | JUnit is set up correctly |
 
-**Manual testing (Dec 4):** all 15 rows of the checklist in `docs/02-project-plan.md` passed, including a fresh
+**Manual testing (Dec 4):** all 16 rows of the checklist in `docs/02-project-plan.md` passed, including a fresh
 download of the repo (#15). The extra checks for the Should/Could features also passed: title and bouncing ball,
 game-over pop-ups (You Win! with confetti, Draw!, You Lose! with a rain cloud), Save Game / Resume, the Store locking
-during a game, buy / Not Enough Coins / wear / take off, and the Level Up! pop-up.
+during a game, buy / Not Enough Coins / wear / take off, and the Level Up! pop-up. Rows 1–15 were run by me;
+row 16 (Load sample games clicked twice, added after the bug fix) was run by Claude on the real window using a copy of
+the save files.
 
 **Final checks (Dec 4):** all 24 tests pass; the app compiles from an empty folder; the shipped `data/` files load
 (23 games, 5 profiles).

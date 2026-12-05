@@ -103,6 +103,7 @@
 | 13 | Play 2 moves, close the app, reopen | Same board, same names, same player's turn; history still there | ✅ Dec 4 |
 | 14 | Delete/rename the save file, start the app | App starts with empty history, no crash | ✅ Dec 4 |
 | 15 | Fresh download of the repo, run `bash run.sh` | Compiles and opens with the sample data | ✅ Dec 4 |
+| 16 | Statistics → click **Load sample games** twice (added Dec 4, D27) | Red message "The sample games are already loaded."; game count and Player Totals don't change | ✅ Dec 4 (run by Claude on the real window with a copy of `data/`: 23 games, Kendra 20 coins, 6 W / 2 D / 2 L before and after both clicks) |
 
 **Manual test run, Dec 4:** all 15 rows above passed, plus the extra checks for the Should/Could features:
 title and bouncing ball, game-over pop-ups (win confetti, Draw!, You Lose! rain cloud), Save Game / Resume,

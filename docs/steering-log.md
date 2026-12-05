@@ -212,3 +212,19 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** Writing the test first (`sampleGamesAreOnlyAddedOnce`) showed the bug before the fix: totals and
   coins are calculated from the records, so a duplicate record changes them too.
 - **Next:** Write sections 8–10 of the write-up, `/demo-prep`, final review, final checkpoint with the `final` tag.
+
+## 2026-12-04 — Demo prep, manual test 16, presentation materials
+- **Goal:** Get everything ready to build my slides, and save my work before stopping for the night.
+- **What I asked for:** Run manual test 16 on the real game with a copy of my data; the demo script, slide content and
+  practice questions; screenshots of every screen plus the prototype; exact code snippets; save-file examples; an
+  architecture diagram; all of it in one ZIP on my Desktop. Then a checkpoint without the final tag.
+- **How I steered / corrected Claude:**
+  - I said to finish the submission materials first and save the remaining practice questions for later.
+  - I told Claude not to mark a manual test as passed unless it was really verified. Test 16 was run by Claude on the
+    real window (copied data), and the checklist says so.
+  - I said not to create the `final` tag until my reflections and slides PDF are done, and not to change any game
+    features or my original files (the 15→16 checklist fix was made only after I asked).
+  - I'm building the PowerPoint myself.
+- **What I learned:** The exact path of a click: `BoardPanel` → `MainWindow.squareClicked` → `Arcade.playMove` →
+  `moveAndRecord` → `Game.tryMove`, then save and redraw.
+- **Next:** Write sections 8–10, add `docs/slides.pdf`, finish the 5 practice questions, final checkpoint with the `final` tag.
