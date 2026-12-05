@@ -123,4 +123,14 @@ public class ArcadeTest {
         assertEquals(4, names.size());   // Kendra, Sam, Priya, Marcus
         assertFalse(names.contains(Game.COMPUTER_NAME));
     }
+
+    @Test
+    void sampleGamesAreOnlyAddedOnce() {
+        Arcade arcade = new Arcade();
+        assertEquals("", arcade.addSampleRecords());
+        int coins = arcade.getCoins("Kendra");
+        assertNotEquals("", arcade.addSampleRecords());   // second click: already loaded
+        assertEquals(7, arcade.getRecords().size());
+        assertEquals(coins, arcade.getCoins("Kendra"));
+    }
 }

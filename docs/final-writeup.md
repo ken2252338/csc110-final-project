@@ -53,15 +53,15 @@ Requires Java 21 or newer. No other installs.
 - **Sample data:** `data/records.txt` ships with 23 finished games between Kendra, Sam, Priya, Marcus and the
   Computer, and `data/players.txt` has 5 Store profiles, so Statistics, Player Totals and the Store have data right away.
   `current.txt` and `saved.txt` start empty (no unfinished game). The Statistics tab also has a
-  **Load sample games** button that adds 7 more games.
+  **Load sample games** button that adds 7 example games. They are already in the shipped history, so clicking it says "The sample games are already loaded." and adds nothing twice.
 
 ## 5. Testing
-**Automated (JUnit):** 23 tests, all passing (`bash test.sh`, Dec 4). They test the model rules only, not the windows.
+**Automated (JUnit):** 24 tests, all passing (`bash test.sh`, Dec 4). They test the model rules only, not the windows.
 
 | Test class | Tests | What they check |
 |---|---|---|
 | `GameTest` | `rejectsTakenSquare`, `catsWinOnDiagonal`, `fullBoardWithNoWinnerIsDraw` | Basic game rules |
-| `ArcadeTest` | `rejectsBlankAndDuplicateNames`, `rejectsHumanNamedComputer`, `vsComputerNamesTheOtherSideComputer`, `computerMovesFirstWhenItIsCatsAndAnswersEachHumanMove`, `finishedGameIsRecordedExactlyOnce`, `abandonedGameIsNotRecorded`, `totalsCountOnlyGamesOfThatMode`, `saveGameNeedsAMoveThenResumesTheSameGame`, `buyNeedsEnoughCoinsAndOnlyChangesThatPlayer`, `knownNamesListsEachNameOnceWithoutComputer` | Name checks, the computer's turn, recording, totals, Save Game, Store |
+| `ArcadeTest` | `rejectsBlankAndDuplicateNames`, `rejectsHumanNamedComputer`, `vsComputerNamesTheOtherSideComputer`, `computerMovesFirstWhenItIsCatsAndAnswersEachHumanMove`, `finishedGameIsRecordedExactlyOnce`, `abandonedGameIsNotRecorded`, `totalsCountOnlyGamesOfThatMode`, `saveGameNeedsAMoveThenResumesTheSameGame`, `buyNeedsEnoughCoinsAndOnlyChangesThatPlayer`, `knownNamesListsEachNameOnceWithoutComputer`, `sampleGamesAreOnlyAddedOnce` | Name checks, the computer's turn, recording, totals, Save Game, Store, sample games added only once |
 | `GameRecordTest` | `filterNeedsNameStartAndMode`, `resultIsWinForWinnerAndLossForOther`, `boardAfterReplaysOnlyThatManyMoves` | Filtering, win/loss per player, Review replay |
 | `ComputerPlayerTest` | `smartMoveTakesTheWin`, `smartMoveBlocksTheOtherSide` | The computer's smart moves |
 | `PlayerLevelTest` | `tenWinsLevelUpAndProgressStartsAgain`, `lossNeverGoesBelowZeroAndDrawChangesNothing` | Levels |
@@ -73,13 +73,11 @@ download of the repo (#15). The extra checks for the Should/Could features also 
 game-over pop-ups (You Win! with confetti, Draw!, You Lose! with a rain cloud), Save Game / Resume, the Store locking
 during a game, buy / Not Enough Coins / wear / take off, and the Level Up! pop-up.
 
-**Final checks (Dec 4):** tests pass; the app compiles from an empty folder; the shipped `data/` files load
+**Final checks (Dec 4):** all 24 tests pass; the app compiles from an empty folder; the shipped `data/` files load
 (23 games, 5 profiles).
 
 ## 6. Known issues / not finished
 - **"Play Again swaps sides"** (a Could item) was not built. Play Again keeps the same players on the same sides.
-- **Load sample games adds the 7 games every time it's clicked**, even if they are already in the history. Those
-  games then count toward totals, levels and coins. The button is labeled "for testing" and isn't needed for the demo.
 - **Winning against a friend also makes the computer harder**, because one level counts games from both modes (D22).
   This was a design choice, but players might not expect it.
 - **Only one game can be paused** with Save Game. Saving another replaces the first (D23).

@@ -57,6 +57,26 @@ public class GameRecord {
         return board;
     }
 
+    // True if the other record has the same players, mode, result and squares in the same order.
+    public boolean isSameGameAs(GameRecord other) {
+        if (!catsName.equals(other.getCatsName()) || !dogsName.equals(other.getDogsName())) {
+            return false;
+        }
+        if (!mode.equals(other.getMode()) || !result.equals(other.getResult())) {
+            return false;
+        }
+        ArrayList<Move> otherMoves = other.getMoves();
+        if (moves.size() != otherMoves.size()) {
+            return false;
+        }
+        for (int i = 0; i < moves.size(); i++) {
+            if (moves.get(i).getSquare() != otherMoves.get(i).getSquare()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     public String getCatsName() {
         return catsName;
     }

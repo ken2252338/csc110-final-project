@@ -198,3 +198,17 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** The class design had drifted: `Arcade` gained fields for the Store and Save Game that the design
   doc didn't list, so we updated the doc. Totals and coins come from the records, so duplicate records change them too.
 - **Next:** Fix the Load sample games duplicates, write sections 8–10, screenshot, `/demo-prep`, final checkpoint.
+
+## 2026-12-04 — Fix Load sample games duplicates, README screenshot
+- **Goal:** Fix the duplicate sample games bug and get a real screenshot of the game for the README.
+- **What I asked for:** Fix Load sample games so clicking it again can't duplicate records or raise totals and coins,
+  re-run the tests, and capture a screenshot of the actual running game automatically, without changing my saved data.
+- **How I steered / corrected Claude:**
+  - I answered both check-yourself questions myself (what `getWinner()` returns with no winner; why
+    `isSameGameAs()` compares `moves.size()` before the loop).
+  - I asked Claude to take the screenshot itself instead of me doing it by hand, and to keep my original sample data
+    safe. Claude ran the real window on a copy of `data/` in a scratch folder, so `data/` never changed.
+  - I said not to change the game's look or remove any features.
+- **What I learned:** Writing the test first (`sampleGamesAreOnlyAddedOnce`) showed the bug before the fix: totals and
+  coins are calculated from the records, so a duplicate record changes them too.
+- **Next:** Write sections 8–10 of the write-up, `/demo-prep`, final review, final checkpoint with the `final` tag.

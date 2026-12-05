@@ -294,14 +294,38 @@ public class Arcade {
     }
 
     // For the "Load sample games" button on the Statistics tab (handy for testing).
-    public void addSampleRecords() {
-        records.add(sample("Kendra", "Sam", Game.TWO_PLAYERS, Game.CATS_WIN, new int[] {0, 4, 1, 8, 2}));
-        records.add(sample("Sam", "Computer", Game.VS_COMPUTER, Game.DOGS_WIN, new int[] {0, 4, 8, 2, 1, 6}));
-        records.add(sample("Kendra", "Sam", Game.TWO_PLAYERS, Game.DRAW, new int[] {4, 0, 8, 2, 1, 7, 6, 3, 5}));
-        records.add(sample("Priya", "Kendra", Game.TWO_PLAYERS, Game.DOGS_WIN, new int[] {0, 4, 1, 2, 8, 6}));
-        records.add(sample("Kendra", "Computer", Game.VS_COMPUTER, Game.CATS_WIN, new int[] {4, 0, 2, 6, 3, 8, 5}));
-        records.add(sample("Marcus", "Priya", Game.TWO_PLAYERS, Game.CATS_WIN, new int[] {6, 0, 7, 1, 8}));
-        records.add(sample("Priya", "Computer", Game.VS_COMPUTER, Game.DRAW, new int[] {4, 0, 2, 6, 3, 5, 1, 7, 8}));
+    // A sample game already in the history is skipped, so clicking twice never counts a game twice.
+    // Returns "", or a message if every sample game was already there.
+    public String addSampleRecords() {
+        ArrayList<GameRecord> samples = new ArrayList<GameRecord>();
+        samples.add(sample("Kendra", "Sam", Game.TWO_PLAYERS, Game.CATS_WIN, new int[] {0, 4, 1, 8, 2}));
+        samples.add(sample("Sam", "Computer", Game.VS_COMPUTER, Game.DOGS_WIN, new int[] {0, 4, 8, 2, 1, 6}));
+        samples.add(sample("Kendra", "Sam", Game.TWO_PLAYERS, Game.DRAW, new int[] {4, 0, 8, 2, 1, 7, 6, 3, 5}));
+        samples.add(sample("Priya", "Kendra", Game.TWO_PLAYERS, Game.DOGS_WIN, new int[] {0, 4, 1, 2, 8, 6}));
+        samples.add(sample("Kendra", "Computer", Game.VS_COMPUTER, Game.CATS_WIN, new int[] {4, 0, 2, 6, 3, 8, 5}));
+        samples.add(sample("Marcus", "Priya", Game.TWO_PLAYERS, Game.CATS_WIN, new int[] {6, 0, 7, 1, 8}));
+        samples.add(sample("Priya", "Computer", Game.VS_COMPUTER, Game.DRAW, new int[] {4, 0, 2, 6, 3, 5, 1, 7, 8}));
+        int added = 0;
+        for (GameRecord sample : samples) {
+            if (!hasRecord(sample)) {
+                records.add(sample);
+                added++;
+            }
+        }
+        if (added == 0) {
+            return "The sample games are already loaded.";
+        }
+        return "";
+    }
+
+    // True if the history already has this exact game.
+    private boolean hasRecord(GameRecord game) {
+        for (GameRecord record : records) {
+            if (record.isSameGameAs(game)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private GameRecord sample(String cats, String dogs, String mode, String result, int[] squares) {

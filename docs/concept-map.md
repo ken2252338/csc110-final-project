@@ -11,7 +11,7 @@ Java with no Swing.
 | Variables & types (`int`, `boolean`, `String`) | `Game.java:17` → fields of `Game` | A game is stored as `String` names, mode and result, plus an `ArrayList<Move>` and a `Board`. |
 | | `Arcade.java:66` → `checkNames()` | `boolean twoPlayers`, `catsIsHuman`, `dogsIsHuman` store yes/no answers so the `if` below reads like a sentence. |
 | Calculations & `%` | `Game.java:36` → `getWhoseTurn()` | `moves.size() % 2 == 0` means an even number of moves so far, so it's Cats' turn (Cats always go first). |
-| | `Arcade.java:355` → `getCoins()` | Coins = wins × 5 + levels gained × 5, minus the price of everything the player bought. |
+| | `Arcade.java:379` → `getCoins()` | Coins = wins × 5 + levels gained × 5, minus the price of everything the player bought. |
 | Casting | `PlayPanel.java:261` → color blend helper | `(int)` turns a `double` color value back into a whole number. Only used in UI code; the model doesn't need casting. |
 | Constructors & `this` | `Game.java:25` → `Game(...)` | Sets the names and mode from the parameters and starts with an empty move list, a new `Board` and result `"In progress"`. |
 | | `Arcade.java:18` → `Arcade()` | The no-argument constructor calls the full one with `this(...)` and empty lists, so a brand-new arcade starts with no history. |
@@ -28,10 +28,10 @@ Java with no Swing.
 | | `GameRecord.java:53` → `boardAfter()` | Replays only the first `moveCount` moves onto a new board, which is how Review steps through a game. |
 | Enhanced for-each | `Arcade.java:235` → `calculateTotals()` | Goes through every `GameRecord` and adds each player's win/draw/loss to their totals. |
 | `while` loop | `GameStore.java:101` → `readLines()` | `while (in.hasNextLine())` reads a save file one line at a time. (The file reading is beyond CSC110; the loop is not.) |
-| Accumulators & counters | `Arcade.java:349` → `getCoins()` | `wins++` counts wins in one loop; `spent += item.getPrice()` adds up money spent in another. |
+| Accumulators & counters | `Arcade.java:373` → `getCoins()` | `wins++` counts wins in one loop; `spent += item.getPrice()` adds up money spent in another. |
 | `ArrayList` (`add`, `get`, `size`, `contains`) | `ComputerPlayer.java:58` → `chooseRandomSquare()` | Builds a list of empty squares with `add`, then picks one with `get(random index < size())`. |
 | | `PlayerProfile.java:25` → `owns()` | `ownedItemIds.contains(id)` checks whether the player bought an item. |
-| Searching a list | `Arcade.java:322` → `findProfile()` | Loops through profiles looking for a name (capitals don't matter); if none is found, it makes a new one and adds it. |
+| Searching a list | `Arcade.java:346` → `findProfile()` | Loops through profiles looking for a name (capitals don't matter); if none is found, it makes a new one and adds it. |
 | Filtering into a new list | `Arcade.java:222` → `filterRecords()` | Makes a new `ArrayList` and adds only the records whose player name and mode match. Powers the Statistics search box. |
 | 1D arrays | `Board.java:4` → `squares` | The board is a `String[9]`: each square is `""`, `"Cats"` or `"Dogs"`. |
 | 2D arrays | `Board.java:46` → `getWinningLine()` | `int[][] lines` lists the 8 ways to win (3 rows, 3 columns, 2 diagonals); a for-each loop checks each one. |

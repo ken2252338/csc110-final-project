@@ -9,7 +9,7 @@ with saved history, statistics, game replays and a Store.
 Requires Java 21 or newer. No other installs.
 - **Windows:** double-click `run.bat`
 - **Mac / Linux:** `bash run.sh`
-- **Tests:** `test.bat` or `bash test.sh` (23 JUnit tests)
+- **Tests:** `test.bat` or `bash test.sh` (24 JUnit tests)
 
 Sample data ships in `data/`: 23 finished games and 5 player profiles, so Statistics and the Store have data right away.
 

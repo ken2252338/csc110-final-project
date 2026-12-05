@@ -299,7 +299,7 @@ finished game to the history exactly once, filters, totals, levels, coins and bu
 | `isComputersTurn()` / `playComputerMove()` | in Vs Computer: is it the computer side's turn? Then `computer.chooseSquare(board, computerSide, calculateLevel(humanName).getLevel())` and `moveAndRecord` it. `MainWindow` calls this 0.5 s after the human's move (D25) |
 | `private getHumanName()` | in Vs Computer, the name that isn't "Computer" |
 | `private moveAndRecord(int square)` | `tryMove`; if that move ended the game, `records.add(currentGame.toRecord())`. `tryMove` refuses moves after the end, so each game is recorded **once** |
-| `addSampleRecords()` | adds the 7 prototype sample games (the "Load sample games" button) |
+| `addSampleRecords()` | adds the 7 prototype sample games (the "Load sample games" button), skipping any already in the history (`GameRecord.isSameGameAs`). Returns `""` or "already loaded" (D27) |
 | `shopperNames()`, `itemsOf(type, side)`, `findItem(id)`, `owns(name, item)` | Store helpers |
 | `filterRecords(String name, String mode)` | new list of records where `record.matches(name, mode)` |
 | `calculateTotals(String mode)` | loop over records **of that mode only** (D16), for both players: find or create their `PlayerTotals`, `addResult` |

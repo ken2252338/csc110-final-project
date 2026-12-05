@@ -234,8 +234,11 @@ public class StatisticsPanel extends JPanel {
     }
 
     private void loadSamples() {
-        arcade.addSampleRecords();
+        String message = arcade.addSampleRecords();
         window.saveAll();
         refresh();
+        if (!message.equals("")) {
+            error.setText(message);
+        }
     }
 }
