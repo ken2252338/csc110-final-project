@@ -231,3 +231,6 @@ You'll use these in your write-up and slides. Template:
 
 ## 2026-12-04 — My reflections (write-up sections 8–10)
 - I wrote sections 8–10 of the final write-up myself and sent them to Claude, which only fixed grammar (2 small changes, listed for me) and placed them in `docs/final-writeup.md`. Next: slides PDF, practice questions, final checkpoint.
+
+## 2026-12-04 — Practice Q&A and Q&A study guide
+- I answered all 6 practice questions, got scores and tips, then rewrote my answers. Claude checked them against the code and my steering log and corrected one sentence in #6: I ran the fresh-download test myself; Claude re-checked it after the last fix. Saved as `docs/qa-study-guide.md` with method names and line numbers. Next: slides PDF, rehearse the demo, final checkpoint.
