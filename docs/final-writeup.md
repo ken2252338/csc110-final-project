@@ -96,22 +96,21 @@ Full map: [`docs/concept-map.md`](concept-map.md). My top 3:
 3. **Loops.** A for-each loop in `getWinningLine()` checks every winning combination without repeating the same code
    8 times, which keeps the code short and organized.
 
-## 8. How I steered Claude (YOU)
-<!-- Pick 2-3 specific moments from docs/steering-log.md. For each: what did Claude do or suggest,
-     what did YOU decide or change, and why? Some moments you could pick from your log:
-     - Insisting on your own prototype art instead of generic replacements (Dec 4, D24)
-     - The 4 fixes you asked for after playing (hover labels, Not Enough Coins, the "..." box, name suggestions)
-     - The Store test that didn't match: you went back, finished the game and redid the purchase (Dec 4)
-     - Changing "one feature per chat" to "build everything, stop only when necessary": was that a good call? -->
+## 8. How I steered Claude
+Throughout this project, there were multiple times when I wanted to change something that Claude had suggested. One of the first things I wanted to change was the appearance of the game. I did not like the original bright color scheme and wanted something simpler with softer greens. I also wanted the actual game to look as close to my prototype as possible, including all of the pictures and smaller details I had spent time adding.
 
-## 9. What I learned (YOU)
-<!-- Questions to get you started:
-     - Which CSC110 concept do you understand better now than before the project? What made it click?
-     - What surprised you about building a real app (planning, testing, saving data)?
-     - What did you learn about working with AI: what it was good at, and where you had to check or correct it? -->
+Another thing I wanted to change was the leveling system. Claude originally suggested that players could go down a level, but I did not want players to lose the progress they had already made. I also wanted each player to have one level regardless of which game mode they were playing.
 
-## 10. With one more week I would... (YOU)
-<!-- Ideas to react to (or pick your own): Play Again swaps sides; fixing the Load sample games duplicates;
-     more than one saved game; testing on a Mac. Why would YOU pick that one? -->
+I also wanted to fix the issue with loading sample games more than once. This was causing the players' statistics and coins to increase when they should not have. I wanted to make sure this was fixed rather than just listing it as a known issue.
+
+## 9. What I learned
+Throughout this project, I learned more about how arrays, loops, and if/else statements can all work together in a program. Seeing how these concepts were used in an actual game helped me better understand why we use them. For example, the game uses a 2D array to store all of the possible winning combinations and a loop to check those combinations.
+
+I did not realize how much went into creating a game as simple as tic-tac-toe. There were a lot of smaller things that needed to be considered, especially when it came to saving each player's information, keeping track of their coins, and making sure their statistics were accurate.
+
+I also learned that although AI is helpful when writing code, it does not always understand exactly what I want. There were multiple times when I had to be more specific about what I wanted or go back and test something to make sure it was working correctly.
+
+## 10. With one more week I would...
+If I had one more week to work on this project, I would like to expand the store and add more options for players to customize their cats and dogs. I would also like to add more rewards that players could unlock as they level up. I think this would give players more of a reason to continue playing rather than just playing a normal game of tic-tac-toe.
 
 ## Notes: "In my words" explanations (YOU, optional, from /explain-it)

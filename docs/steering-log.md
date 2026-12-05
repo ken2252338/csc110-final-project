@@ -228,3 +228,6 @@ You'll use these in your write-up and slides. Template:
 - **What I learned:** The exact path of a click: `BoardPanel` → `MainWindow.squareClicked` → `Arcade.playMove` →
   `moveAndRecord` → `Game.tryMove`, then save and redraw.
 - **Next:** Write sections 8–10, add `docs/slides.pdf`, finish the 5 practice questions, final checkpoint with the `final` tag.
+
+## 2026-12-04 — My reflections (write-up sections 8–10)
+- I wrote sections 8–10 of the final write-up myself and sent them to Claude, which only fixed grammar (2 small changes, listed for me) and placed them in `docs/final-writeup.md`. Next: slides PDF, practice questions, final checkpoint.
