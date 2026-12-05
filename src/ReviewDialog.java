@@ -60,6 +60,7 @@ public class ReviewDialog extends JDialog {
         JButton previous = Theme.makeButton("< Previous");
         JButton next = Theme.makeButton("Next >");
         JButton close = Theme.makeButton("Close");
+        // BEYOND CSC110: each lambda is the code that runs when that button is clicked.
         previous.addActionListener(e -> stepBy(-1));
         next.addActionListener(e -> stepBy(1));
         close.addActionListener(e -> dispose());

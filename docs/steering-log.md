@@ -182,3 +182,19 @@ You'll use these in your write-up and slides. Template:
     remaining deliverables (concept map, write-up, demo script, slides PDF, final tag).
 - **What I learned:** Totals are calculated from the game records, not saved.
 - **Next:** /final-writeup (concept map + write-up), then /demo-prep and slides. Due Wed Dec 9.
+
+## 2026-12-04 — Concept map, final write-up draft, README
+- **Goal:** Connect the CSC110 concepts to my code and draft the factual parts of the final write-up.
+- **What I asked for:** `/final-writeup`. After the concept map, I asked Claude to continue with Part 2 (write-up,
+  README, design doc updates, final checks) and to add any missing `// BEYOND CSC110:` comments, with simple,
+  beginner-level explanations so I can present them.
+- **How I steered / corrected Claude:**
+  - I picked my own top 3 concepts (arrays, if/else, loops) and wrote why they matter in my own words, instead of
+    taking Claude's suggested rows (the computer's strategy, the filtered list).
+  - I asked for the missing BEYOND CSC110 comments. Claude found 13 unmarked spots (mostly button lambdas, plus
+    `Random` and `static final`) and added comments only, no code changes.
+  - Claude reported a bug it found while writing Known issues: "Load sample games" adds the same 7 games again every
+    click. I decided it should be fixed, not just listed.
+- **What I learned:** The class design had drifted: `Arcade` gained fields for the Store and Save Game that the design
+  doc didn't list, so we updated the doc. Totals and coins come from the records, so duplicate records change them too.
+- **Next:** Fix the Load sample games duplicates, write sections 8–10, screenshot, `/demo-prep`, final checkpoint.

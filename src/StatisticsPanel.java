@@ -48,6 +48,7 @@ public class StatisticsPanel extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(14, 14, 14, 14));
         gamesTab = Theme.makeTab("Game Results", 13);
         totalsTab = Theme.makeTab("Player Totals", 13);
+        // BEYOND CSC110: each lambda is the code that runs when that button is clicked.
         gamesTab.addActionListener(e -> showSubTab("games"));
         totalsTab.addActionListener(e -> showSubTab("totals"));
         JPanel tabRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
@@ -76,6 +77,7 @@ public class StatisticsPanel extends JPanel {
                 refresh();
             }
         });
+        // BEYOND CSC110: each lambda runs when the mode dropdown changes or Clear is clicked.
         modeFilter.addActionListener(e -> refresh());
         JButton clear = Theme.makeButton("Clear");
         clear.addActionListener(e -> clearFilter());
@@ -99,6 +101,7 @@ public class StatisticsPanel extends JPanel {
     private JPanel gamesLayout(JPanel filterRow, JScrollPane scroll) {
         JButton review = Theme.makeButton("Review selected game");
         JButton samples = Theme.makeButton("Load sample games (for testing)");
+        // BEYOND CSC110: each lambda is the code that runs when that button is clicked.
         review.addActionListener(e -> openReview());
         samples.addActionListener(e -> loadSamples());
         JPanel buttons = row();

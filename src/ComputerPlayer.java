@@ -4,6 +4,7 @@ import java.util.Random;
 // Chooses the computer's move. At level 1 it picks a random empty square;
 // each higher level makes a smart move (win, block, center, corner) more often.
 public class ComputerPlayer {
+    // BEYOND CSC110: Random is a Java class that makes random numbers; nextInt(n) gives 0 to n-1.
     private Random random;
 
     public ComputerPlayer() {

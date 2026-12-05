@@ -12,7 +12,10 @@ return a `String` message (`""` = OK) that the UI shows (D8). `GameStore` saves/
 classDiagram
     class Arcade {
         -Game currentGame
+        -Game savedGame
         -ArrayList~GameRecord~ records
+        -ArrayList~PlayerProfile~ profiles
+        -ArrayList~ShopItem~ catalog
         -ComputerPlayer computer
         +startNewGame(String, String, String, String) String
         +playAgain() String
@@ -266,20 +269,23 @@ so it can't drift or double-count.
 **CSC110 concepts shown:** `ArrayList<Integer>`, `Random`, loop + `if`, methods calling helper methods, returning -1 for "not found".
 
 ### `Arcade` — manager
-**Responsibility:** Owns the current game and the list of game records, and enforces the app-wide rules: valid names,
-starting/restarting, the computer's reply, adding each finished game to the history exactly once, filters and totals.
+**Responsibility:** Owns the current game, the saved (paused) game, the list of game records, the players' Store profiles
+and the Store catalog, and enforces the app-wide rules: valid names, starting/restarting, the computer's reply, adding each
+finished game to the history exactly once, filters, totals, levels, coins and buying.
 
 | Fields (all private) | Type | Meaning |
 |---|---|---|
 | currentGame | Game | the game on screen; `null` before the first game |
 | savedGame | Game | the one paused game from **Save Game** (D23), or `null` |
 | records | ArrayList&lt;GameRecord&gt; | all finished games, oldest first |
+| profiles | ArrayList&lt;PlayerProfile&gt; | one Store profile per player name (D21) |
+| catalog | ArrayList&lt;ShopItem&gt; | every Store item; built in code by `buildCatalog()`, never saved |
 | computer | ComputerPlayer | picks moves in Vs Computer |
 
 | Method | Purpose |
 |---|---|
 | `Arcade()` constructor | no current game, empty history |
-| `Arcade(Game currentGame, ArrayList<GameRecord> records)` | used by `GameStore.load` |
+| `Arcade(Game currentGame, Game savedGame, ArrayList<GameRecord> records, ArrayList<PlayerProfile> profiles)` | used by `GameStore.load` |
 | `checkNames(String cats, String dogs, String mode, String humanSide)` | `""` or an error: blank, same name, a human named "Computer", contains `\|` (D5, D11). `humanSide` only matters in Vs Computer |
 | `startNewGame(String cats, String dogs, String mode, String humanSide)` | trims names, checks them, makes a new `Game`. In Vs Computer the side the human didn't pick is named "Computer" (D12); if that is Cats, the computer makes the first move right away. Throws away an unfinished game (D2); the UI asks "Are you sure?" first |
 | `private getComputerSide()` | `CATS` or `DOGS` for whichever side is named "Computer" in Vs Computer, else `""`. Used by `playMove` and `startNewGame` |
@@ -303,7 +309,7 @@ starting/restarting, the computer's reply, adding each finished game to the hist
 | `buy(String name, String itemId)` | `""` or an error: no such item, the computer, already owned, not enough coins. Then adds the item to **that** profile only |
 | `wear(String name, String itemId)` / `takeOff(...)` | `""` or "doesn't own it yet". Taking off an avatar goes back to the free default |
 | `knownNames()` | every player name in the records once (first spelling, ignoring capitals), not "Computer". For the name suggestions (D19) |
-| `private findTotals(ArrayList<PlayerTotals> list, String name)` | the matching entry (ignoring capitals) or `null` |
+| `findTotals(ArrayList<PlayerTotals> list, String name)` | the matching entry (ignoring capitals) or `null`. Public because the Play tab's scoreboard uses it |
 | `getCurrentGame()`, `getRecords()` | getters |
 
 **CSC110 concepts shown:** the "manager" pattern, `ArrayList` of objects, building a new filtered list, find-or-create loop, `null` checks, `private` helper methods.
@@ -391,3 +397,12 @@ Pictures: `images/face_<id>.png`, `hat_<id>.png`, `body_<id>.png`, `paw.png`, `c
 Kendra|siamese,tophat|siamese|doberman|tophat
 Sam||tabby|doberman|
 ```
+
+## Changes from the original design
+Checked against the code on Dec 4 for the final write-up. The Store (F16) and Save Game (F17) were added late
+(D21, D23, D26), and `Arcade`'s entry above hadn't caught up. Updated:
+- `Arcade` has three more fields: `savedGame`, `profiles` and `catalog` (also added to the class diagram).
+- The loading constructor now also takes the saved game and the profiles: `Arcade(currentGame, savedGame, records, profiles)`.
+- `findTotals` is `public`, not `private`, because the scoreboard in `PlayPanel` looks up one player's totals.
+
+Everything else (class names, which class owns each rule, the save file format) matches the code.

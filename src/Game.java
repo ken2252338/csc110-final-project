@@ -3,6 +3,7 @@ import java.util.ArrayList;
 // One game being played: the two players, the mode, the moves so far and the board.
 // Decides whose turn it is, rejects illegal moves, and notices when the game is won or drawn.
 public class Game {
+    // BEYOND CSC110: "public static final" makes a constant that every class can use, like Game.CATS. It never changes.
     public static final String CATS = "Cats";
     public static final String DOGS = "Dogs";
     public static final String TWO_PLAYERS = "Two Players";

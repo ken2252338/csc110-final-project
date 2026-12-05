@@ -67,6 +67,7 @@ public class StorePanel extends JPanel {
         shopperBox.setFont(Theme.font(Font.BOLD, 22));
         shopperBox.setForeground(Theme.DARK_GREEN);
         shopperBox.setPreferredSize(new Dimension(170, 40));
+        // BEYOND CSC110: this lambda runs when a shopper is picked from the list.
         shopperBox.addActionListener(e -> shopperChosen());
         coins = Theme.makeLabel(" ", Font.BOLD, 22, Theme.COIN);
         coinNote = Theme.makeLabel("Win a game: +" + Arcade.COINS_PER_WIN + " coins", Font.PLAIN, 12, Theme.GRAY_NOTE);
@@ -225,6 +226,7 @@ public class StorePanel extends JPanel {
     private JButton cardButton(String text, String action, ShopItem item) {
         JButton button = Theme.makeButton(text);
         button.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        // BEYOND CSC110: this lambda is the code that runs when the Buy / Wear / Take off button is clicked.
         button.addActionListener(e -> clickStore(action, item));
         return button;
     }

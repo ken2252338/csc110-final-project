@@ -283,6 +283,7 @@ public class MainWindow extends JFrame {
 
     // After the win message fades, the same kind of message for the new level.
     private void showLevelUpLater(String winner, int level) {
+        // BEYOND CSC110: a one-time Timer runs this lambda 3.1 seconds later, after the win message fades.
         Timer later = new Timer(3100, e -> overlay.showPopup(Overlay.WIN, winner + ", Level Up!",
                 "Level " + level + " · +" + Arcade.LEVEL_UP_COINS + " bonus coins"));
         later.setRepeats(false);

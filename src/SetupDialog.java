@@ -104,6 +104,7 @@ public class SetupDialog extends JDialog {
             panel.add(note("Saved game: <b>" + saved.getCatsName() + " vs " + saved.getDogsName() + "</b> ("
                     + saved.getMode() + ", " + saved.getMoves().size() + " moves)"));
             JButton resume = Theme.makeButton("Resume saved game");
+            // BEYOND CSC110: this lambda is the code that runs when that button is clicked.
             resume.addActionListener(e -> resume());
             JPanel resumeRow = row();
             resumeRow.add(resume);
@@ -139,6 +140,7 @@ public class SetupDialog extends JDialog {
         modeLabel = Theme.makeLabel(" ", Font.BOLD, 14, Theme.TEXT);
         alignLeft(modeLabel);
         sideBox = new JComboBox<String>(new String[] {Game.CATS, Game.DOGS});
+        // BEYOND CSC110: this lambda runs when the player picks Cats or Dogs.
         sideBox.addActionListener(e -> modeChanged());
         sideRow = column();
         sideRow.add(fieldLabel("You play as"));
@@ -172,6 +174,7 @@ public class SetupDialog extends JDialog {
         box.setSelectedItem("");
         box.setMaximumSize(new Dimension(220, 28));
         box.setPreferredSize(new Dimension(220, 28));
+        // BEYOND CSC110: this lambda runs when a name is picked from the drop-down list.
         box.addActionListener(e -> showLevelNote());
         // BEYOND CSC110: an object whose keyReleased method runs after each key typed in the box.
         box.getEditor().getEditorComponent().addKeyListener(new KeyAdapter() {
@@ -216,6 +219,7 @@ public class SetupDialog extends JDialog {
         JButton back = Theme.makeButton("< Back");
         JButton start = Theme.makeButton("Start");
         JButton cancel = Theme.makeButton("Cancel");
+        // BEYOND CSC110: each lambda is the code that runs when that button is clicked.
         back.addActionListener(e -> showStep(modeStep));
         start.addActionListener(e -> start());
         cancel.addActionListener(e -> dispose());
